@@ -1,5 +1,8 @@
 package edu.sustech.xiangqi.model;
 
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+
 // 保存棋盘数据，并统一检查和执行移动
 
 public class Board {
@@ -13,6 +16,7 @@ public class Board {
     public enum GameStatus { IN_PROGRESS, CHECK, RED_WINS, BLACK_WINS }
 
     private GameStatus status;
+    private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
     public Board() {
         initializePieces();
@@ -21,6 +25,10 @@ public class Board {
 
     public GameStatus getStatus() {
         return status;
+    }
+
+    public void addStatusListener(PropertyChangeListener listener) {
+        changes.addPropertyChangeListener("status", listener);
     }
 
     private void initializePieces() {
@@ -116,11 +124,13 @@ public class Board {
     }
 
     private void updateStatus() {
+        GameStatus previousStatus = status;
         if (!hasLegalMove()) {
             status = redTurn ? GameStatus.BLACK_WINS : GameStatus.RED_WINS;
         } else {
             status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
         }
+        changes.firePropertyChange("status", previousStatus, status);
     }
 
     private boolean hasLegalMove() {
