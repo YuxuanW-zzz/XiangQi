@@ -33,6 +33,8 @@ public class ChessController extends MouseAdapter {
         Point position = boardPanel.getIntersectionAt(event.getX(), event.getY());
         if (position != null) {
             handleClick(position.y, position.x);
+        }else{
+            clearSelection();
         }
     }
 
@@ -60,6 +62,8 @@ public class ChessController extends MouseAdapter {
 
         // 移动失败时保留选择，用户可以继续选择其他落点
         if (board.tryMove(selectedRow, selectedCol, row, col)) {
+            clearSelection();
+        }else{
             clearSelection();
         }
     }

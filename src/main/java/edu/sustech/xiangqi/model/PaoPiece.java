@@ -27,7 +27,8 @@ public class PaoPiece extends Piece{
             }
         }
         if(piece_in_way == 0 && board.getPieceAt(toRow, toCol) == null) return true;
-        if(piece_in_way == 1 && board.getPieceAt(toRow, toCol).isRed() != this.isRed()) return true;
+        if(piece_in_way == 1 && board.getPieceAt(toRow, toCol) != null &&
+         board.getPieceAt(toRow, toCol).isRed() != this.isRed()) return true;
         return false;
     }
 }
