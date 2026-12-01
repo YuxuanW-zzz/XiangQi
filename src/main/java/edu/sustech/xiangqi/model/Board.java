@@ -7,6 +7,7 @@ import java.beans.PropertyChangeSupport;
 
 public class Board {
     // 定义棋盘大小
+    private String name;
     public static final int ROWS = 10;
     public static final int COLS = 9;
 
@@ -18,7 +19,8 @@ public class Board {
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
-    public Board() {
+    public Board(String name) {
+        this.name = name;
         initializePieces();
         updateStatus();
     }
