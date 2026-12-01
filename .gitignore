@@ -1,0 +1,9 @@
+# 编译产物（由 IDE / javac 生成，不入库）
+out/
+*.class
+
+# 运行期数据（登录账号等，仅本地）
+user.txt
+
+# 崩溃日志
+hs_err_pid*.log
