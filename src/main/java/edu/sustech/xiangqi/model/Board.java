@@ -190,4 +190,14 @@ public class Board {
         }
         return false;
     }
+
+	public void loadFromFile(String absolutePath) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");
+	}
+
+    public void saveToFile(String absolutePath) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'saveToFile'");
+    }
 }

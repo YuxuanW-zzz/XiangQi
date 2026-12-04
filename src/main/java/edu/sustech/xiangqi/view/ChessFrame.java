@@ -3,6 +3,9 @@ package edu.sustech.xiangqi.view;
 import edu.sustech.xiangqi.model.Board;
 
 import javax.swing.*;
+import java.awt.*;
+import java.io.File;
+
 
 public final class ChessFrame extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -13,7 +16,29 @@ public final class ChessFrame extends JFrame {
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         boardPanel = new BoardPanel(board);
-        boardPanel.setLayout(null);  // 关键：关闭布局管理器
+        boardPanel.setLayout(null);
+        
+        MenuBar settingMenu = new MenuBar();
+        setMenuBar(settingMenu);
+
+        Menu archiveMenu = new Menu("存档");
+        settingMenu.add(archiveMenu);
+
+        Menu ArchiveandExitMenu = new Menu("保存并退出");
+        settingMenu.add(ArchiveandExitMenu);
+
+        Menu readMenu = new Menu("读取存档");
+        settingMenu.add(readMenu);
+
+        archiveMenu.addActionListener(e -> {
+        });
+
+        readMenu.addActionListener(e -> {
+
+        });
+
+        ArchiveandExitMenu.addActionListener(e -> {
+        });
 
         JLabel label = new JLabel(statusText(board.getStatus()));
         board.addStatusListener(event -> label.setText(statusText(board.getStatus())));
@@ -23,6 +48,7 @@ public final class ChessFrame extends JFrame {
         setSize(1000,1000);
         setResizable(false);
         setLocationRelativeTo(null);
+
     }
 
     private static String statusText(Board.GameStatus status) {
