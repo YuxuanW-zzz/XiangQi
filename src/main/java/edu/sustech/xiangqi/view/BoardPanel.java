@@ -4,19 +4,15 @@ import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.model.Piece;
 
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.MenuBar;
 import java.awt.Point;
 import java.awt.RenderingHints;
-import java.awt.Window;
 
 // 绘制棋盘、棋子和选中效果
 public final class BoardPanel extends JPanel {
@@ -145,28 +141,5 @@ public final class BoardPanel extends JPanel {
 
     private int screenY(int row) {
         return MARGIN + row * CELL_SIZE;
-    }
-
-    private MenuBar pendingMenuBar;
-    private boolean menuBarPending;
-
-    public void setMenuBar(MenuBar menuBar) {
-        Window window = SwingUtilities.getWindowAncestor(this);
-        if (window instanceof Frame) {
-            ((Frame) window).setMenuBar(menuBar);
-            pendingMenuBar = null;
-            menuBarPending = false;
-        } else {
-            pendingMenuBar = menuBar;
-            menuBarPending = true;
-        }
-    }
-
-    @Override
-    public void addNotify() {
-        super.addNotify();
-        if (menuBarPending) {
-            setMenuBar(pendingMenuBar);
-        }
     }
 }
