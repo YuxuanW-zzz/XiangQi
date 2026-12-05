@@ -23,6 +23,10 @@ public class Board {
         updateStatus();
     }
 
+    public boolean isRedTurn() {
+        return redTurn;
+    }
+
     public GameStatus getStatus() {
         return status;
     }
@@ -59,7 +63,7 @@ public class Board {
         pieces[2][1] = new PaoPiece(false);
         pieces[2][7] = new PaoPiece(false);
         pieces[0][2] = new XiangPiece(false);
-        pieces[0][6] = new XiangPiece(false);
+         pieces[0][6] = new XiangPiece(false);
         pieces[3][0] = new BingPiece(false);
         pieces[3][2] = new BingPiece(false);
         pieces[3][4] = new BingPiece(false);
@@ -190,7 +194,6 @@ public class Board {
         }
         return false;
     }
-
 	public void loadFromFile(String absolutePath) {
 		// TODO Auto-generated method stub
 		throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");

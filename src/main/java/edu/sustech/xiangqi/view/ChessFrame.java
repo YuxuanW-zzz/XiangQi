@@ -17,6 +17,23 @@ public final class ChessFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         boardPanel = new BoardPanel(board);
         boardPanel.setLayout(null);
+
+        JButton admitDefeatButton = new JButton("admit defeat");
+        admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 50, 150, 30);
+        admitDefeatButton.addActionListener(e -> {
+            int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
+            if (result == JOptionPane.YES_OPTION) {
+                if (board.getStatus() == Board.GameStatus.IN_PROGRESS || board.getStatus() == Board.GameStatus.CHECK) {
+                    if (boardPanel.getBoard().isRedTurn()) {
+                        JOptionPane.showMessageDialog(this, "Black wins!");
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Red wins!");
+                    }
+                    System.exit(0);
+                }
+            }
+        });
+        boardPanel.add(admitDefeatButton);
         
         MenuBar settingMenu = new MenuBar();
         setMenuBar(settingMenu);
@@ -38,6 +55,7 @@ public final class ChessFrame extends JFrame {
         });
 
         ArchiveandExitMenu.addActionListener(e -> {
+
         });
 
         JLabel label = new JLabel(statusText(board.getStatus()));
