@@ -72,7 +72,7 @@ public final class ChessFrame extends JFrame {
         boardPanel.add(turnLabel);
         board.addStatusListener(event -> {
             statuslabel.setText(statusText(board));
-            if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS) {
+            if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS || board.getStatus() == Board.GameStatus.RED_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.RED_WINS_STALEMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_STALEMATE) {
                 int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     Board newBoard = new Board(board.user);
@@ -98,8 +98,12 @@ public final class ChessFrame extends JFrame {
         return switch (board.getStatus()) {
             case IN_PROGRESS -> "对局进行中";
             case CHECK -> "将军";
-            case RED_WINS -> "红方获胜";
-            case BLACK_WINS -> "黑方获胜";
+            case RED_WINS -> "黑方认输";
+            case BLACK_WINS -> "红方认输";
+            case RED_WINS_CHECKMATE -> "红方胜利（将杀）";
+            case BLACK_WINS_CHECKMATE -> "黑方胜利（将杀）";
+            case RED_WINS_STALEMATE -> "红方胜利（困毙）";
+            case BLACK_WINS_STALEMATE -> "黑方胜利（困毙）";
         };
     }
 

@@ -28,7 +28,10 @@ public class Board {
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
     private boolean redTurn = true;
-    public enum GameStatus { IN_PROGRESS, CHECK, RED_WINS, BLACK_WINS }
+    public enum GameStatus { IN_PROGRESS, CHECK, 
+        RED_WINS_CHECKMATE, BLACK_WINS_CHECKMATE, 
+        RED_WINS_STALEMATE, BLACK_WINS_STALEMATE,
+    RED_WINS, BLACK_WINS}
 
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
@@ -139,6 +142,9 @@ public class Board {
 
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
         if (status == GameStatus.RED_WINS || status == GameStatus.BLACK_WINS) {
+            return false;
+        }
+        if (status == GameStatus.RED_WINS_CHECKMATE || status == GameStatus.BLACK_WINS_CHECKMATE || status == GameStatus.RED_WINS_STALEMATE || status == GameStatus.BLACK_WINS_STALEMATE) {
             return false;
         }
         if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {
@@ -261,8 +267,10 @@ public class Board {
     }
     private void updateStatus(){
         GameStatus previousStatus = status;
-        if (!hasLegalMove()) {
-            status = redTurn ? GameStatus.BLACK_WINS : GameStatus.RED_WINS;
+        if (!hasLegalMove() && !isGeneralSafe(redTurn)) {
+            status = redTurn ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
+        } else if (!hasLegalMove() && isGeneralSafe(redTurn)) {
+            status = redTurn ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
         } else {
             status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
         }
@@ -270,17 +278,6 @@ public class Board {
         writeFile(Filename, getStatusString(), true);
         changes.firePropertyChange("status", previousStatus, status);
     }
-
-	// public void loadFromFile(String absolutePath) {
-	// 	// TODO Auto-generated method stub
-	// 	throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");
-	// }
-
-    // public void saveToFile(String absolutePath) {
-    //     // TODO Auto-generated method stub
-    //     throw new UnsupportedOperationException("Unimplemented method 'saveToFile'");
-    // }
-
     private static List<String> readFile(String FILE_PATH) {
         List<String> lines = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH))) {
