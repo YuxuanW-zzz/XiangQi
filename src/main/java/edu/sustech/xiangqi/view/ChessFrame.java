@@ -48,28 +48,23 @@ public final class ChessFrame extends JFrame {
         });
         boardPanel.add(takeBackButton); 
 
-        MenuBar settingMenu = new MenuBar();
-        setMenuBar(settingMenu);
-
-        Menu archiveMenu = new Menu("save");
-        settingMenu.add(archiveMenu);
-
-        Menu ArchiveandExitMenu = new Menu("save and quit");
-        settingMenu.add(ArchiveandExitMenu);
-
-        Menu readMenu = new Menu("load");
-        settingMenu.add(readMenu);
-
-        archiveMenu.addActionListener(e -> {
-        });
-
-        readMenu.addActionListener(e -> {
-
-        });
-
-        ArchiveandExitMenu.addActionListener(e -> {
-
-        });
+        JMenuBar menuBar = new JMenuBar();
+        JMenu fileMenu = new JMenu("settings");
+        JMenuItem saveItem = new JMenuItem("save");
+        JMenuItem loadItem = new JMenuItem("load");
+        JMenuItem exitItem = new JMenuItem("save and exit");
+        for (JMenuItem item : new JMenuItem[]{fileMenu, saveItem, loadItem, exitItem}) {
+            Font font = item.getFont();
+            item.setFont(font.deriveFont(font.getSize2D() + 2f));
+        }
+        fileMenu.add(saveItem);
+        fileMenu.add(loadItem);
+        fileMenu.add(exitItem);
+        menuBar.add(fileMenu);
+        setJMenuBar(menuBar);
+        saveItem.addActionListener(e ->{});
+        exitItem.addActionListener(e ->{});
+        loadItem.addActionListener(e ->{});
 
         JLabel statuslabel = new JLabel(statusText(board));
         JLabel turnLabel = new JLabel(turnText(board));
