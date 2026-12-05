@@ -6,6 +6,10 @@ public class XiangPiece extends Piece {
     public XiangPiece(boolean isRed) {
         super(isRed ? "相" : "象", isRed);
     }
+    @Override 
+    public String getstatu(){
+        return this.isRed() ? "XR" : "XB";
+    }
 
     @Override
     public boolean canMove(Board board, int fromRow, int fromCol, int toRow, int toCol) {

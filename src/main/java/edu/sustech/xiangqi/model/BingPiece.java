@@ -6,6 +6,10 @@ public class BingPiece extends Piece {
     public BingPiece(boolean isRed) {
         super(isRed ? "兵" : "卒", isRed);
     }
+    @Override 
+    public String getstatu(){
+        return this.isRed() ? "BR" : "BB";
+    }
 
     @Override
     public boolean canMove(Board board, int fromRow, int fromCol, int toRow, int toCol) {

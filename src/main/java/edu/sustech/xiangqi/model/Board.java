@@ -1,13 +1,19 @@
 package edu.sustech.xiangqi.model;
 
+import edu.sustech.xiangqi.User;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 
 // 保存棋盘数据，并统一检查和执行移动
 
 public class Board {
     // 定义棋盘大小
-    private String name;
+    private User user;
+    public String name;
     public static final int ROWS = 10;
     public static final int COLS = 9;
 
@@ -19,9 +25,16 @@ public class Board {
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
-    public Board(String name) {
-        this.name = name;
+    public Board(User user) {
+        this.user = user;
+        name = Integer.toString(user.games.size() + 1);
+        user.games.add(name);
         initializePieces();
+        File dir = new File("usergames", user.getUsername());
+        if (!dir.exists() && !dir.mkdirs()) {
+            System.err.println("创建目录失败: " + dir.getAbsolutePath());
+            return;
+        }
         updateStatus();
     }
 
@@ -67,6 +80,21 @@ public class Board {
         pieces[3][4] = new BingPiece(false);
         pieces[3][6] = new BingPiece(false);
         pieces[3][8] = new BingPiece(false);
+    }
+    public String[] getStatusString(){
+        String[] out = new String[10];
+        for(int i = 0;i <= 9 ; i++){
+            out[i] = "";
+            for(int j = 0;j <= 8 ; j++){
+                if(pieces[i][j] == null){
+                    out[i] += "NN";
+                }else{
+                    out[i] += pieces[i][j].getstatu();
+                }
+            }
+            System.out.println(out[i]);
+        }
+        return out;
     }
 
     public boolean isInside(int row, int col) {
@@ -125,12 +153,24 @@ public class Board {
         return legal;
     }
 
-    private void updateStatus() {
+    private void updateStatus(){
         GameStatus previousStatus = status;
         if (!hasLegalMove()) {
             status = redTurn ? GameStatus.BLACK_WINS : GameStatus.RED_WINS;
         } else {
             status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
+        }
+        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        System.out.println(Filename);
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(Filename , true))){
+            String[] in = this.getStatusString();
+            for(int i = 0;i < 10;i++){
+                writer.write(in[i] + "\n");
+                System.out.println(in[i]);
+                writer.flush();
+            }
+        }catch (IOException e) {
+            e.printStackTrace();
         }
         changes.firePropertyChange("status", previousStatus, status);
     }
