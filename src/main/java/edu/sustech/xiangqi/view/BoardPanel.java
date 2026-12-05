@@ -29,6 +29,7 @@ public final class BoardPanel extends JPanel {
     public BoardPanel(Board board) {
         this.board = board;
         setBackground(new Color(239, 218, 179));
+        setLayout(null);
         setPreferredSize(new Dimension(
                 MARGIN * 2 + CELL_SIZE * (Board.COLS - 1),
                 MARGIN * 2 + CELL_SIZE * (Board.ROWS - 1)));
