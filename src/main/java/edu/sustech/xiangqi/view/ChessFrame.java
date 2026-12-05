@@ -38,6 +38,10 @@ public final class ChessFrame extends JFrame {
         JButton takeBackButton = new JButton("take back a move");
         takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
         takeBackButton.addActionListener(e -> {
+            if(!board.back()){
+                JOptionPane.showMessageDialog(this, "This is the initial state!");
+            }
+            boardPanel.repaint();
             //
         });
         boardPanel.add(takeBackButton); 

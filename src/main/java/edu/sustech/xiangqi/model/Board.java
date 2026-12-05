@@ -230,7 +230,7 @@ public class Board {
     public boolean back(){
         String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
         List<String> list = readFile(Filename);
-        if (list == null || list.isEmpty()) {
+        if (list == null || list.isEmpty() || list.size() == 10) {
             return false;
         }
         list.subList(list.size() - 10, list.size()).clear();
@@ -238,14 +238,10 @@ public class Board {
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
         }
+        redTurn = !redTurn;
+        changes.firePropertyChange("turn", !redTurn, redTurn);
         return true;
     }
-
-	public void loadFromFile(String absolutePath) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");
-	}
-
     private void updateStatus(){
         GameStatus previousStatus = status;
         if (!hasLegalMove()) {
@@ -254,7 +250,7 @@ public class Board {
             status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
         }
         String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
-        writeFile(Filename, getStatusString(), false);
+        writeFile(Filename, getStatusString(), true);
         changes.firePropertyChange("status", previousStatus, status);
     }
 
@@ -302,51 +298,51 @@ public class Board {
     public static Piece[] translate(String st){
         Piece[] p = new Piece[9];
         for(int i = 0;i <= 8;i++){
-            switch (st.substring(i , i + 1)) {
+            switch (st.substring(i * 2 , i * 2 + 1)) {
                 case "A":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new AdvisorPiece(true);
                     }else{
                         p[i] = new AdvisorPiece(false);
                     }
                     break;
                 case "B":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new BingPiece(true);
                     }else{
                         p[i] = new BingPiece(false);
                     }
                     break;
                 case "C":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new CarPiece(true);
                     }else{
                         p[i] = new CarPiece(false);
                     }
                     break;
                 case "G":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new GeneralPiece(true);
                     }else{
                         p[i] = new GeneralPiece(false);
                     }
                     break;
                 case "H":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new HorsePiece(true);
                     }else{
                         p[i] = new HorsePiece(false);
                     }
                     break;
                 case "P":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new PaoPiece(true);
                     }else{
                         p[i] = new PaoPiece(false);
                     }
                     break;
                 case "X":
-                    if(st.substring(i + 1 , i + 2) == "R"){
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
                         p[i] = new XiangPiece(true);
                     }else{
                         p[i] = new XiangPiece(false);
