@@ -30,11 +30,6 @@ public class Board {
         name = Integer.toString(user.games.size() + 1);
         user.games.add(name);
         initializePieces();
-        File dir = new File("usergames", user.getUsername());
-        if (!dir.exists() && !dir.mkdirs()) {
-            System.err.println("创建目录失败: " + dir.getAbsolutePath());
-            return;
-        }
         updateStatus();
     }
 
@@ -152,7 +147,7 @@ public class Board {
         }
         return legal;
     }
-
+    
     private void updateStatus(){
         GameStatus previousStatus = status;
         if (!hasLegalMove()) {

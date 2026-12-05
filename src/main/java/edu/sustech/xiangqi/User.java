@@ -26,6 +26,15 @@ public class User {
     public User(String username , String password){
         this.username = username;
         this.password = password;
+        File dir = new File("usergames", this.getUsername());
+        if (!dir.exists() && !dir.mkdirs()) {
+            System.err.println("创建目录失败: " + dir.getAbsolutePath());
+            return;
+        }
+        String[] filenames = dir.list();
+        for(String f : filenames){
+            games.add(f);
+        }
     }
     public boolean checkLogin(String username, String password) throws IOException {
         File file = new File("user.txt");
