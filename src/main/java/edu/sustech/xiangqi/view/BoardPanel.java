@@ -35,6 +35,14 @@ public final class BoardPanel extends JPanel {
                 MARGIN * 2 + CELL_SIZE * (Board.ROWS - 1)));
     }
 
+    public Board getBoard() {
+        return board;
+    } 
+    
+    public boolean isRedTurn(Board board) {
+        return board.isRedTurn();
+    }
+
     // 返回交叉点坐标
     public Point getIntersectionAt(int x, int y) {
         int col = (int) Math.round((x - MARGIN) / (double) CELL_SIZE);

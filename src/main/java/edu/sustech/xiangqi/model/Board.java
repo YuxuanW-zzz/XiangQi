@@ -41,12 +41,20 @@ public class Board {
         updateStatus();
     }
 
+    public boolean isRedTurn() {
+        return redTurn;
+    }
+
     public GameStatus getStatus() {
         return status;
     }
 
     public void addStatusListener(PropertyChangeListener listener) {
         changes.addPropertyChangeListener("status", listener);
+    }
+
+    public void addTurnListener(PropertyChangeListener listener) {
+        changes.addPropertyChangeListener("turn", listener);
     }
 
     private void initializePieces() {
@@ -77,7 +85,7 @@ public class Board {
         pieces[2][1] = new PaoPiece(false);
         pieces[2][7] = new PaoPiece(false);
         pieces[0][2] = new XiangPiece(false);
-        pieces[0][6] = new XiangPiece(false);
+         pieces[0][6] = new XiangPiece(false);
         pieces[3][0] = new BingPiece(false);
         pieces[3][2] = new BingPiece(false);
         pieces[3][4] = new BingPiece(false);
@@ -131,8 +139,10 @@ public class Board {
         if (!moveIfLegal(piece, fromRow, fromCol, toRow, toCol, true)) {
             return false;
         }
+        boolean previousTurn = redTurn;
         redTurn = !redTurn;
         updateStatus();
+        changes.firePropertyChange("turn", previousTurn, redTurn);
         return true;
     }
 
@@ -230,6 +240,11 @@ public class Board {
         }
         return true;
     }
+
+	public void loadFromFile(String absolutePath) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");
+	}
 
     private void updateStatus(){
         GameStatus previousStatus = status;
