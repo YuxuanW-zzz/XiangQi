@@ -2,8 +2,9 @@
 out/
 *.class
 
-# 运行期数据（登录账号等，仅本地）
+# 运行期数据（登录账号、对局存档等，仅本地）
 user.txt
+usergames/
 
 # 崩溃日志
 hs_err_pid*.log
