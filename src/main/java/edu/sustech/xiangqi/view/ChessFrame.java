@@ -19,7 +19,7 @@ public final class ChessFrame extends JFrame {
         boardPanel.setLayout(null);
 
         JButton admitDefeatButton = new JButton("admit defeat");
-        admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 50, 150, 30);
+        admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
         admitDefeatButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
@@ -34,7 +34,14 @@ public final class ChessFrame extends JFrame {
             }
         });
         boardPanel.add(admitDefeatButton);
-        
+
+        JButton takeBackButton = new JButton("take back a move");
+        takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
+        takeBackButton.addActionListener(e -> {
+            //
+        });
+        boardPanel.add(takeBackButton); 
+
         MenuBar settingMenu = new MenuBar();
         setMenuBar(settingMenu);
 
@@ -58,10 +65,14 @@ public final class ChessFrame extends JFrame {
 
         });
 
-        JLabel label = new JLabel(statusText(board.getStatus()));
-        board.addStatusListener(event -> label.setText(statusText(board.getStatus())));
-        label.setBounds(boardPanel.getPreferredSize().width + 10, 10, 200, 30);
-        boardPanel.add(label);
+        JLabel statuslabel = new JLabel(statusText(board));
+        JLabel turnLabel = new JLabel(turnText(board));
+        turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 30, 200, 30);
+        boardPanel.add(turnLabel);
+        board.addStatusListener(event -> statuslabel.setText(statusText(board)));
+        board.addTurnListener(event -> turnLabel.setText(turnText(board)));
+        statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 10, 200, 30);
+        boardPanel.add(statuslabel);
         setContentPane(boardPanel);
         setSize(1000,1000);
         setResizable(false);
@@ -69,14 +80,18 @@ public final class ChessFrame extends JFrame {
 
     }
 
-    private static String statusText(Board.GameStatus status) {
-        return switch (status) {
+    private static String statusText(Board board) {
+        return switch (board.getStatus()) {
             case IN_PROGRESS -> "对局进行中";
             case CHECK -> "将军";
             case RED_WINS -> "红方获胜";
             case BLACK_WINS -> "黑方获胜";
         };
     }
+
+    private static String turnText(Board board) {
+        return board.isRedTurn() ? "红方回合" : "黑方回合";
+    }   
 
     public BoardPanel getBoardPanel() {
         return boardPanel;

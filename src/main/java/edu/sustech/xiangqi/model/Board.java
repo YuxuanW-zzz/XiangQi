@@ -35,6 +35,10 @@ public class Board {
         changes.addPropertyChangeListener("status", listener);
     }
 
+    public void addTurnListener(PropertyChangeListener listener) {
+        changes.addPropertyChangeListener("turn", listener);
+    }
+
     private void initializePieces() {
         pieces[9][3] = new AdvisorPiece(true);
         pieces[9][4] = new GeneralPiece(true);
@@ -101,8 +105,10 @@ public class Board {
         if (!moveIfLegal(piece, fromRow, fromCol, toRow, toCol, true)) {
             return false;
         }
+        boolean previousTurn = redTurn;
         redTurn = !redTurn;
         updateStatus();
+        changes.firePropertyChange("turn", previousTurn, redTurn);
         return true;
     }
 
