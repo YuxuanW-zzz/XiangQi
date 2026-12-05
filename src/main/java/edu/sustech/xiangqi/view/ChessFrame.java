@@ -1,5 +1,6 @@
 package edu.sustech.xiangqi.view;
 
+import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
 
 import javax.swing.*;
@@ -26,10 +27,11 @@ public final class ChessFrame extends JFrame {
                 if (board.getStatus() == Board.GameStatus.IN_PROGRESS || board.getStatus() == Board.GameStatus.CHECK) {
                     if (boardPanel.getBoard().isRedTurn()) {
                         JOptionPane.showMessageDialog(this, "Black wins!");
+                        boardPanel.getBoard().setStatus(Board.GameStatus.BLACK_WINS);
                     } else {
                         JOptionPane.showMessageDialog(this, "Red wins!");
+                        boardPanel.getBoard().setStatus(Board.GameStatus.RED_WINS);
                     }
-                    System.exit(0);
                 }
             }
         });
@@ -69,7 +71,20 @@ public final class ChessFrame extends JFrame {
         JLabel turnLabel = new JLabel(turnText(board));
         turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 30, 200, 30);
         boardPanel.add(turnLabel);
-        board.addStatusListener(event -> statuslabel.setText(statusText(board)));
+        board.addStatusListener(event -> {
+            statuslabel.setText(statusText(board));
+            if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS) {
+                int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);
+                if (result == JOptionPane.YES_OPTION) {
+                    Board newBoard = new Board();
+                    ChessFrame newFrame = new ChessFrame(newBoard);
+                    ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
+                    newFrame.getBoardPanel().addMouseListener(controller);
+                    newFrame.setVisible(true);
+                    this.dispose();
+                }
+            }
+        });
         board.addTurnListener(event -> turnLabel.setText(turnText(board)));
         statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 10, 200, 30);
         boardPanel.add(statuslabel);

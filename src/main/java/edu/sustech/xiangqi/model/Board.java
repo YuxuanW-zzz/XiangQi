@@ -23,9 +23,26 @@ public class Board {
         updateStatus();
     }
 
+    public void reset() {
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < COLS; col++) {
+                pieces[row][col] = null;
+            }
+        }
+        redTurn = true;
+        initializePieces();
+        updateStatus();
+    }
+
     public boolean isRedTurn() {
         return redTurn;
     }
+
+    public void setStatus(GameStatus status) {
+        GameStatus previousStatus = this.status;
+        this.status = status;
+        changes.firePropertyChange("status", previousStatus, status);
+    } 
 
     public GameStatus getStatus() {
         return status;
