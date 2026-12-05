@@ -1,5 +1,4 @@
 package edu.sustech.xiangqi;
-
 import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.ChessFrame;
@@ -11,28 +10,15 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.jar.Attributes.Name;
 
 // 程序入口
 public class Main {
-    private static boolean checkLogin(String username, String password) throws IOException {
-        File file = new File("user.txt");
-        if (!file.exists()) {
-            return false;
-        }
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String nameLine = reader.readLine();
-            while (nameLine != null) {
-                String passwordLine = reader.readLine();
-                if (("name:" + username).equals(nameLine)
-                        && ("password:" + password).equals(passwordLine)) {
-                    return true;
-                }
-                nameLine = reader.readLine();
-            }
-        }
-        return false;
+    private static int boardname(String username){
+        File file = new File("./boards/%s",username);
+        File[] files = file.listFiles();
+        return files.length;
     }
-
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
@@ -113,11 +99,12 @@ public class Main {
                 visitorlogin.addActionListener(e -> visitorloginFrame.setVisible(true));
                 confirmLogin.addActionListener(e -> {
                     try {
-                        if (!checkLogin(usernameLoginField.getText(), passwordLoginField.getText())) {
+                        User user = new User(usernameLoginField.getText() , passwordLoginField.getText());
+                        if (!user.checkLogin(user.getUsername() , user.getPassword())) {
                             JOptionPane.showMessageDialog(loginFrame, "用户名或密码错误，请先注册或重新输入");
                             return;
                         }
-                        Board board = new Board();
+                        Board board = new Board(user);
                         ChessFrame frame = new ChessFrame(board);
                         ChessController controller = new ChessController(board, frame.getBoardPanel());
                         frame.getBoardPanel().addMouseListener(controller);
@@ -129,18 +116,24 @@ public class Main {
                     }
                 });
                 confirmRegister.addActionListener(e -> {
+                    User newuser = new User(usernameRegisterField.getText() , passwordRegisterField.getText());
                     try (BufferedWriter writer = new BufferedWriter(new FileWriter("user.txt", true))) {
-                        writer.write("name:" + usernameRegisterField.getText() + "\npassword:"
-                                + passwordRegisterField.getText() + "\n");
-                        writer.flush();
-                        JOptionPane.showMessageDialog(registerFrame, "注册成功，请登录");
-                        registerFrame.dispose();
+                        if(newuser.checkexist()){
+                            JOptionPane.showMessageDialog(registerFrame, "用户已存在！");
+                        }else{
+                            writer.write("name:" + newuser.getUsername() + "\npassword:"
+                                + newuser.getPassword() + "\n");
+                            writer.flush();
+                            JOptionPane.showMessageDialog(registerFrame, "注册成功，请登录");
+                            registerFrame.dispose();
+                        }
                     } catch (IOException ex) {
                         JOptionPane.showMessageDialog(registerFrame, "保存用户文件失败：" + ex.getMessage());
                     }
                 });
                 confirmVisitor.addActionListener(e -> {
-                    Board board = new Board();
+                    User user = new User("visitor" , "");
+                    Board board = new Board(user);
                     ChessFrame frame = new ChessFrame(board);
                     ChessController controller = new ChessController(board, frame.getBoardPanel());
                     frame.getBoardPanel().addMouseListener(controller);

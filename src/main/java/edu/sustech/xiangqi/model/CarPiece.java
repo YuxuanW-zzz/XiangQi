@@ -6,6 +6,10 @@ public class  CarPiece extends Piece {
     public CarPiece(boolean isRed) {
         super(isRed ? "车" : "車", isRed);
     }
+    @Override 
+    public String getstatu(){
+        return this.isRed() ? "CR" : "CB";
+    }
 
     @Override
     public boolean canMove(Board board, int fromRow, int fromCol, int toRow, int toCol) {

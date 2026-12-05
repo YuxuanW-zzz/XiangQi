@@ -18,6 +18,10 @@ public abstract class Piece {
     public boolean isRed() {
         return isRed;
     }
+    //记录状态时使用，每个棋子名字为“首字母+R/B”无棋子则为“NN”
+    public String getstatu(){
+        return "NN";
+    }
 
     /**
      * 判断本棋子的局部走法是否合法

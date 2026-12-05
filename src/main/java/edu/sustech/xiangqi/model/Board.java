@@ -1,12 +1,27 @@
 package edu.sustech.xiangqi.model;
 
+import edu.sustech.xiangqi.User;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.JOptionPane;
 
 // 保存棋盘数据，并统一检查和执行移动
 
 public class Board {
     // 定义棋盘大小
+    private User user;
+    public String name;
     public static final int ROWS = 10;
     public static final int COLS = 9;
 
@@ -18,7 +33,10 @@ public class Board {
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
-    public Board() {
+    public Board(User user) {
+        this.user = user;
+        name = Integer.toString(user.games.size() + 1);
+        user.games.add(name);
         initializePieces();
         updateStatus();
     }
@@ -91,6 +109,22 @@ public class Board {
         pieces[3][6] = new BingPiece(false);
         pieces[3][8] = new BingPiece(false);
     }
+    public List<String> getStatusString(){
+        String line;
+        List<String> out = new ArrayList<>();
+        for(int i = 0;i <= 9 ; i++){
+            line = "";
+            for(int j = 0;j <= 8 ; j++){
+                if(pieces[i][j] == null){
+                    line += "NN";
+                }else{
+                    line += pieces[i][j].getstatu();
+                }
+            }
+            out.add(line);
+        }
+        return out;
+    }
 
     public boolean isInside(int row, int col) {
         return row >= 0 && row < ROWS && col >= 0 && col < COLS;
@@ -150,15 +184,6 @@ public class Board {
         return legal;
     }
 
-    private void updateStatus() {
-        GameStatus previousStatus = status;
-        if (!hasLegalMove()) {
-            status = redTurn ? GameStatus.BLACK_WINS : GameStatus.RED_WINS;
-        } else {
-            status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
-        }
-        changes.firePropertyChange("status", previousStatus, status);
-    }
 
     private boolean hasLegalMove() {
         for (int row = 0; row < ROWS; row++) {
@@ -217,13 +242,135 @@ public class Board {
         }
         return false;
     }
-	public void loadFromFile(String absolutePath) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");
-	}
 
-    public void saveToFile(String absolutePath) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'saveToFile'");
+    //悔棋
+    public boolean back(){
+        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        List<String> list = readFile(Filename);
+        if (list == null || list.isEmpty() || list.size() == 10) {
+            return false;
+        }
+        list.subList(list.size() - 10, list.size()).clear();
+        writeFile(Filename, list , false);
+        for(int i = 0;i <= 9;i++){
+            pieces[9 - i] = translate(list.get(list.size()- i - 1));
+        }
+        redTurn = !redTurn;
+        changes.firePropertyChange("turn", !redTurn, redTurn);
+        return true;
+    }
+    private void updateStatus(){
+        GameStatus previousStatus = status;
+        if (!hasLegalMove()) {
+            status = redTurn ? GameStatus.BLACK_WINS : GameStatus.RED_WINS;
+        } else {
+            status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
+        }
+        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        writeFile(Filename, getStatusString(), true);
+        changes.firePropertyChange("status", previousStatus, status);
+    }
+
+	// public void loadFromFile(String absolutePath) {
+	// 	// TODO Auto-generated method stub
+	// 	throw new UnsupportedOperationException("Unimplemented method 'loadFromFile'");
+	// }
+
+    // public void saveToFile(String absolutePath) {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'saveToFile'");
+    // }
+
+    private static List<String> readFile(String FILE_PATH) {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                lines.add(line);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return lines;
+    }
+
+    private static void writeFile(String FILE_PATH , List<String> lines , Boolean cover) {
+        // 注意：这里使用了 OutputStreamWriter 并指定 UTF-8 编码，防止中文乱码
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(FILE_PATH , cover))) {
+            
+            for (String line : lines) {
+                if (line != null) { // 空指针保护
+                    writer.write(line);
+                    writer.newLine(); // 写入系统相关的换行符
+                }
+            }
+            writer.flush(); 
+            
+        } catch (IOException e) {
+            System.err.println("写入文件时发生错误: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    public static Piece[] translate(String st){
+        Piece[] p = new Piece[9];
+        for(int i = 0;i <= 8;i++){
+            switch (st.substring(i * 2 , i * 2 + 1)) {
+                case "A":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new AdvisorPiece(true);
+                    }else{
+                        p[i] = new AdvisorPiece(false);
+                    }
+                    break;
+                case "B":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new BingPiece(true);
+                    }else{
+                        p[i] = new BingPiece(false);
+                    }
+                    break;
+                case "C":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new CarPiece(true);
+                    }else{
+                        p[i] = new CarPiece(false);
+                    }
+                    break;
+                case "G":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new GeneralPiece(true);
+                    }else{
+                        p[i] = new GeneralPiece(false);
+                    }
+                    break;
+                case "H":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new HorsePiece(true);
+                    }else{
+                        p[i] = new HorsePiece(false);
+                    }
+                    break;
+                case "P":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new PaoPiece(true);
+                    }else{
+                        p[i] = new PaoPiece(false);
+                    }
+                    break;
+                case "X":
+                    if(st.substring(i * 2 + 1 , i * 2 + 2).equals("R")){
+                        p[i] = new XiangPiece(true);
+                    }else{
+                        p[i] = new XiangPiece(false);
+                    }
+                    break;
+                default:
+                    p[i] = null;
+                    break;
+            }
+            
+        }
+        return p;
     }
 }

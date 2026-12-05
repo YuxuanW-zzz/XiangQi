@@ -40,6 +40,10 @@ public final class ChessFrame extends JFrame {
         JButton takeBackButton = new JButton("take back a move");
         takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
         takeBackButton.addActionListener(e -> {
+            if(!board.back()){
+                JOptionPane.showMessageDialog(this, "This is the initial state!");
+            }
+            boardPanel.repaint();
             //
         });
         boardPanel.add(takeBackButton); 
@@ -47,13 +51,13 @@ public final class ChessFrame extends JFrame {
         MenuBar settingMenu = new MenuBar();
         setMenuBar(settingMenu);
 
-        Menu archiveMenu = new Menu("存档");
+        Menu archiveMenu = new Menu("save");
         settingMenu.add(archiveMenu);
 
-        Menu ArchiveandExitMenu = new Menu("保存并退出");
+        Menu ArchiveandExitMenu = new Menu("save and quit");
         settingMenu.add(ArchiveandExitMenu);
 
-        Menu readMenu = new Menu("读取存档");
+        Menu readMenu = new Menu("load");
         settingMenu.add(readMenu);
 
         archiveMenu.addActionListener(e -> {

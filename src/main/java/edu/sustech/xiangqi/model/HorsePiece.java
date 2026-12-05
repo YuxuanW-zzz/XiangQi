@@ -4,6 +4,10 @@ public class HorsePiece extends Piece {
     public HorsePiece(boolean isRed) {
         super(isRed ? "马" : "马", isRed);
     }
+    @Override 
+    public String getstatu(){
+        return this.isRed() ? "HR" : "HB";
+    }
 
     @Override
     public boolean canMove(Board board, int fromRow, int fromCol, int toRow, int toCol) {

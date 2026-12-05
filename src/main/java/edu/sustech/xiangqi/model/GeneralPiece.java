@@ -6,6 +6,10 @@ public class GeneralPiece extends Piece {
     public GeneralPiece(boolean isRed) {
         super(isRed ? "帅" : "将", isRed);
     }
+    @Override 
+    public String getstatu(){
+        return this.isRed() ? "GR" : "GB";
+    }
 
     @Override
     public boolean canMove(Board board, int fromRow, int fromCol, int toRow, int toCol) {
