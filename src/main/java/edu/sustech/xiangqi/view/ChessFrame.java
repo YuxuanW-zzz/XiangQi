@@ -12,7 +12,6 @@ public final class ChessFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
     private final BoardPanel boardPanel;
-
     public ChessFrame(Board board) {
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -71,6 +70,7 @@ public final class ChessFrame extends JFrame {
         turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 30, 200, 30);
         boardPanel.add(turnLabel);
         board.addStatusListener(event -> {
+            boardPanel.repaint();
             statuslabel.setText(statusText(board));
             if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS || board.getStatus() == Board.GameStatus.RED_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.RED_WINS_STALEMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_STALEMATE) {
                 int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);

@@ -164,8 +164,8 @@ public class Board {
         }
         boolean previousTurn = redTurn;
         redTurn = !redTurn;
-        updateStatus();
         changes.firePropertyChange("turn", previousTurn, redTurn);
+        updateStatus();
         return true;
     }
 
