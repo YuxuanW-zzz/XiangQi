@@ -80,7 +80,7 @@ public final class ChessFrame extends JFrame {
             if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS) {
                 int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
-                    Board newBoard = new Board();
+                    Board newBoard = new Board(board.user);
                     ChessFrame newFrame = new ChessFrame(newBoard);
                     ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
                     newFrame.getBoardPanel().addMouseListener(controller);

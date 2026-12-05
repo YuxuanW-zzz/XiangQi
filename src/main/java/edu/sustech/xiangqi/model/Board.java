@@ -20,7 +20,7 @@ import javax.swing.JOptionPane;
 
 public class Board {
     // 定义棋盘大小
-    private User user;
+    public User user;
     public String name;
     public static final int ROWS = 10;
     public static final int COLS = 9;
