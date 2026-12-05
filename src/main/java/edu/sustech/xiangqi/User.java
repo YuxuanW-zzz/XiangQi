@@ -26,8 +26,6 @@ public class User {
     public User(String username , String password){
         this.username = username;
         this.password = password;
-        String path = 
-        File saves = new File()
     }
     public boolean checkLogin(String username, String password) throws IOException {
         File file = new File("user.txt");
