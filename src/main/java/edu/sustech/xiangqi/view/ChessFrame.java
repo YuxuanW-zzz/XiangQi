@@ -20,6 +20,21 @@ public final class ChessFrame extends JFrame {
 
         JButton admitDefeatButton = new JButton("admit defeat");
         JButton drawButton = new JButton("draw");
+        JButton restartButton = new JButton("restart");
+        restartButton.setBounds(boardPanel.getPreferredSize().width + 10, 200, 150, 30);
+        restartButton.addActionListener(e -> {
+            int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
+            if (result == JOptionPane.YES_OPTION) {
+                Board newBoard = new Board(board.user);
+                ChessFrame newFrame = new ChessFrame(newBoard);
+                ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
+                newFrame.getBoardPanel().addMouseListener(controller);
+                newFrame.setVisible(true);
+                this.dispose();
+            }
+        });
+        boardPanel.add(restartButton);
+        
         drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 50, 150, 30);
         drawButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to offer a draw?", "Confirm", JOptionPane.YES_NO_OPTION);
