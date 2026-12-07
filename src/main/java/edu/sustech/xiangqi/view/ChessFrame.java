@@ -21,7 +21,7 @@ public final class ChessFrame extends JFrame {
         JButton admitDefeatButton = new JButton("admit defeat");
         JButton drawButton = new JButton("draw");
         JButton restartButton = new JButton("restart");
-        restartButton.setBounds(boardPanel.getPreferredSize().width + 10, 200, 150, 30);
+        restartButton.setBounds(boardPanel.getPreferredSize().width + 10, 250, 150, 30);
         restartButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
@@ -34,8 +34,8 @@ public final class ChessFrame extends JFrame {
             }
         });
         boardPanel.add(restartButton);
-        
-        drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 50, 150, 30);
+
+        drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
         drawButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to offer a draw?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
@@ -48,7 +48,7 @@ public final class ChessFrame extends JFrame {
                 }
             }
         });
-        admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
+        admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
         admitDefeatButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
@@ -67,7 +67,7 @@ public final class ChessFrame extends JFrame {
         boardPanel.add(drawButton);
 
         JButton takeBackButton = new JButton("take back a move");
-        takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
+        takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 200, 150, 30);
         takeBackButton.addActionListener(e -> {
             if(!board.back()){
                 JOptionPane.showMessageDialog(this, "This is the initial state!");
@@ -97,7 +97,10 @@ public final class ChessFrame extends JFrame {
 
         JLabel statuslabel = new JLabel(statusText(board));
         JLabel turnLabel = new JLabel(turnText(board));
-        turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 30, 200, 30);
+        JLabel userLabel = new JLabel("User: " + board.user.getUsername());
+        userLabel.setBounds(boardPanel.getPreferredSize().width + 10, 0, 200, 30);
+        boardPanel.add(userLabel);
+        turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 40, 200, 30);
         boardPanel.add(turnLabel);
         board.addStatusListener(event -> {
             boardPanel.repaint();
@@ -115,7 +118,7 @@ public final class ChessFrame extends JFrame {
             }
         });
         board.addTurnListener(event -> turnLabel.setText(turnText(board)));
-        statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 10, 200, 30);
+        statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 20, 200, 30);
         boardPanel.add(statuslabel);
         setContentPane(boardPanel);
         setSize(1000,1000);
