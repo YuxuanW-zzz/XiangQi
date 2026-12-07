@@ -19,6 +19,20 @@ public final class ChessFrame extends JFrame {
         boardPanel.setLayout(null);
 
         JButton admitDefeatButton = new JButton("admit defeat");
+        JButton drawButton = new JButton("draw");
+        drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 50, 150, 30);
+        drawButton.addActionListener(e -> {
+            int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to offer a draw?", "Confirm", JOptionPane.YES_NO_OPTION);
+            if (result == JOptionPane.YES_OPTION) {
+                int response = JOptionPane.showConfirmDialog(this, "Does the opponent accept the draw?", "Draw Offer", JOptionPane.YES_NO_OPTION);
+                if (response == JOptionPane.YES_OPTION) {
+                    JOptionPane.showMessageDialog(this, "The game is a draw!");
+                    boardPanel.getBoard().setStatus(Board.GameStatus.DRAW);
+                } else {
+                    JOptionPane.showMessageDialog(this, "The opponent rejected the draw offer.");
+                }
+            }
+        });
         admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
         admitDefeatButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
@@ -35,6 +49,7 @@ public final class ChessFrame extends JFrame {
             }
         });
         boardPanel.add(admitDefeatButton);
+        boardPanel.add(drawButton);
 
         JButton takeBackButton = new JButton("take back a move");
         takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
@@ -72,7 +87,7 @@ public final class ChessFrame extends JFrame {
         board.addStatusListener(event -> {
             boardPanel.repaint();
             statuslabel.setText(statusText(board));
-            if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS || board.getStatus() == Board.GameStatus.RED_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.RED_WINS_STALEMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_STALEMATE) {
+            if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS || board.getStatus() == Board.GameStatus.RED_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.RED_WINS_STALEMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_STALEMATE || board.getStatus() == Board.GameStatus.DRAW) {
                 int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     Board newBoard = new Board(board.user);
@@ -104,6 +119,7 @@ public final class ChessFrame extends JFrame {
             case BLACK_WINS_CHECKMATE -> "黑方胜利（将杀）";
             case RED_WINS_STALEMATE -> "红方胜利（困毙）";
             case BLACK_WINS_STALEMATE -> "黑方胜利（困毙）";
+            case DRAW -> "和棋";
         };
     }
 

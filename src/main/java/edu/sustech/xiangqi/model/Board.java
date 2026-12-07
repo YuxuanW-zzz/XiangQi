@@ -31,7 +31,7 @@ public class Board {
     public enum GameStatus { IN_PROGRESS, CHECK, 
         RED_WINS_CHECKMATE, BLACK_WINS_CHECKMATE, 
         RED_WINS_STALEMATE, BLACK_WINS_STALEMATE,
-    RED_WINS, BLACK_WINS}
+    RED_WINS, BLACK_WINS, DRAW }
 
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
@@ -141,7 +141,7 @@ public class Board {
     }
 
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
-        if (status == GameStatus.RED_WINS || status == GameStatus.BLACK_WINS) {
+        if (status == GameStatus.DRAW || status == GameStatus.RED_WINS || status == GameStatus.BLACK_WINS) {
             return false;
         }
         if (status == GameStatus.RED_WINS_CHECKMATE || status == GameStatus.BLACK_WINS_CHECKMATE || status == GameStatus.RED_WINS_STALEMATE || status == GameStatus.BLACK_WINS_STALEMATE) {
