@@ -36,29 +36,17 @@ public class Board {
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
-    public Board(User user) throws IOException {
+    public Board(User user){
         this.user = user;
         name = "temp";
-        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
-        File file = new File(Filename);
-        if (!file.exists()) {
-            throw new IOException("文件不存在: " + Filename);
-        }
-        try (FileWriter fw = new FileWriter(file, false)) {
-            fw.write("");
-            fw.flush();
-        }
-        
         user.games.add(name);
         initializePieces(true);
-        updateStatus();
     }
     public Board(User user , String gamename) {
         this.user = user;
         name = gamename;
         user.games.add(name);
         initializePieces(false);
-        updateStatus();
     }
     public void reset() {
         for (int row = 0; row < ROWS; row++) {
@@ -68,7 +56,6 @@ public class Board {
         }
         redTurn = true;
         initializePieces(true);
-        updateStatus();
     }
 
     public boolean isRedTurn() {
@@ -128,6 +115,10 @@ public class Board {
             pieces[3][4] = new BingPiece(false);
             pieces[3][6] = new BingPiece(false);
             pieces[3][8] = new BingPiece(false);
+            writeFile("usergames/" + user.getUsername() + "/" + name + ".txt", getStatusString(), false);
+            updateStatus();
+            back();
+            redTurn = true;
             return true;
         }
         String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
@@ -137,6 +128,13 @@ public class Board {
         }
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
+        }
+        updateStatus();
+        back();
+        if(list.size() / 10 % 2 == 0){
+            redTurn = false;
+        }else{
+            redTurn = true;
         }
         return true;
         

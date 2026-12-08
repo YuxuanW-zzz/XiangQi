@@ -25,7 +25,7 @@ public final class ChessFrame extends JFrame {
         restartButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
-                Board newBoard = new Board(board.user);
+                Board newBoard = new Board(board.user , board.name);
                 ChessFrame newFrame = new ChessFrame(newBoard);
                 ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
                 newFrame.getBoardPanel().addMouseListener(controller);
