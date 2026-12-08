@@ -2,11 +2,12 @@ package edu.sustech.xiangqi.view;
 
 import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
-
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
+import edu.sustech.xiangqi.view.SaveFileFrame;
 
+import java.io.FileWriter;
 
 public final class ChessFrame extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -91,7 +92,13 @@ public final class ChessFrame extends JFrame {
         fileMenu.add(exitItem);
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
-        saveItem.addActionListener(e ->{});
+        saveItem.addActionListener(e ->{
+            String path = SaveFileFrame.showSaveDialog();
+            if (path != null) {
+                String Filename = "usergames/" + board.user.getUsername() + "/" + board.name + ".txt";
+                SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+            }
+        });
         exitItem.addActionListener(e ->{});
         loadItem.addActionListener(e ->{});
 

@@ -305,7 +305,7 @@ public class Board {
         writeFile(Filename, getStatusString(), true);
         changes.firePropertyChange("status", previousStatus, status);
     }
-    private static List<String> readFile(String FILE_PATH) {
+    public  static List<String> readFile(String FILE_PATH) {
         List<String> lines = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH))) {
             String line;
@@ -318,7 +318,7 @@ public class Board {
         return lines;
     }
 
-    private static void writeFile(String FILE_PATH , List<String> lines , Boolean cover) {
+    public  static void writeFile(String FILE_PATH , List<String> lines , Boolean cover) {
         // 注意：这里使用了 OutputStreamWriter 并指定 UTF-8 编码，防止中文乱码
         try (BufferedWriter writer = new BufferedWriter(
                 new FileWriter(FILE_PATH , cover))) {
