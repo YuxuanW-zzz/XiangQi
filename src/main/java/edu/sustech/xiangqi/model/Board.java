@@ -36,14 +36,30 @@ public class Board {
     private GameStatus status;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
-    public Board(User user) {
+    public Board(User user) throws IOException {
         this.user = user;
-        name = Integer.toString(user.games.size() + 1);
+        name = "temp";
+        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        File file = new File(Filename);
+        if (!file.exists()) {
+            throw new IOException("文件不存在: " + Filename);
+        }
+        try (FileWriter fw = new FileWriter(file, false)) {
+            fw.write("");
+            fw.flush();
+        }
+        
         user.games.add(name);
-        initializePieces();
+        initializePieces(true);
         updateStatus();
     }
-
+    public Board(User user , String gamename) {
+        this.user = user;
+        name = gamename;
+        user.games.add(name);
+        initializePieces(false);
+        updateStatus();
+    }
     public void reset() {
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
@@ -51,7 +67,7 @@ public class Board {
             }
         }
         redTurn = true;
-        initializePieces();
+        initializePieces(true);
         updateStatus();
     }
 
@@ -77,40 +93,53 @@ public class Board {
         changes.addPropertyChangeListener("turn", listener);
     }
 
-    private void initializePieces() {
-        pieces[9][3] = new AdvisorPiece(true);
-        pieces[9][4] = new GeneralPiece(true);
-        pieces[9][5] = new AdvisorPiece(true);
-        pieces[9][1] = new HorsePiece(true);
-        pieces[9][7] = new HorsePiece(true);
-        pieces[9][0] = new CarPiece(true);
-        pieces[9][8] = new CarPiece(true);
-        pieces[7][1] = new PaoPiece(true);
-        pieces[7][7] = new PaoPiece(true);
-        pieces[9][2] = new XiangPiece(true);
-        pieces[9][6] = new XiangPiece(true);
-        pieces[6][0] = new BingPiece(true);
-        pieces[6][2] = new BingPiece(true);
-        pieces[6][4] = new BingPiece(true);
-        pieces[6][6] = new BingPiece(true);
-        pieces[6][8] = new BingPiece(true);
+    private boolean initializePieces(boolean temp) {
+        if(temp){
+            pieces[9][3] = new AdvisorPiece(true);
+            pieces[9][4] = new GeneralPiece(true);
+            pieces[9][5] = new AdvisorPiece(true);
+            pieces[9][1] = new HorsePiece(true);
+            pieces[9][7] = new HorsePiece(true);
+            pieces[9][0] = new CarPiece(true);
+            pieces[9][8] = new CarPiece(true);
+            pieces[7][1] = new PaoPiece(true);
+            pieces[7][7] = new PaoPiece(true);
+            pieces[9][2] = new XiangPiece(true);
+            pieces[9][6] = new XiangPiece(true);
+            pieces[6][0] = new BingPiece(true);
+            pieces[6][2] = new BingPiece(true);
+            pieces[6][4] = new BingPiece(true);
+            pieces[6][6] = new BingPiece(true);
+            pieces[6][8] = new BingPiece(true);
 
-        pieces[0][3] = new AdvisorPiece(false);
-        pieces[0][4] = new GeneralPiece(false);
-        pieces[0][5] = new AdvisorPiece(false);
-        pieces[0][1] = new HorsePiece(false);
-        pieces[0][7] = new HorsePiece(false);
-        pieces[0][0] = new CarPiece(false);
-        pieces[0][8] = new CarPiece(false);
-        pieces[2][1] = new PaoPiece(false);
-        pieces[2][7] = new PaoPiece(false);
-        pieces[0][2] = new XiangPiece(false);
-         pieces[0][6] = new XiangPiece(false);
-        pieces[3][0] = new BingPiece(false);
-        pieces[3][2] = new BingPiece(false);
-        pieces[3][4] = new BingPiece(false);
-        pieces[3][6] = new BingPiece(false);
-        pieces[3][8] = new BingPiece(false);
+            pieces[0][3] = new AdvisorPiece(false);
+            pieces[0][4] = new GeneralPiece(false);
+            pieces[0][5] = new AdvisorPiece(false);
+            pieces[0][1] = new HorsePiece(false);
+            pieces[0][7] = new HorsePiece(false);
+            pieces[0][0] = new CarPiece(false);
+            pieces[0][8] = new CarPiece(false);
+            pieces[2][1] = new PaoPiece(false);
+            pieces[2][7] = new PaoPiece(false);
+            pieces[0][2] = new XiangPiece(false);
+            pieces[0][6] = new XiangPiece(false);
+            pieces[3][0] = new BingPiece(false);
+            pieces[3][2] = new BingPiece(false);
+            pieces[3][4] = new BingPiece(false);
+            pieces[3][6] = new BingPiece(false);
+            pieces[3][8] = new BingPiece(false);
+            return true;
+        }
+        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        List<String> list = readFile(Filename);
+        if (list == null || list.isEmpty()) {
+            return false;
+        }
+        for(int i = 0;i <= 9;i++){
+            pieces[9 - i] = translate(list.get(list.size()- i - 1));
+        }
+        return true;
+        
     }
     public List<String> getStatusString(){
         String line;
