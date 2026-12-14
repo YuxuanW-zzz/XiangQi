@@ -95,19 +95,40 @@ public final class ChessFrame extends JFrame {
         saveItem.addActionListener(e ->{
             String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
             if (path != null) {
-                String Filename = "usergames/" + board.user.getUsername() + "/" + board.name + ".txt";
+                if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
+                    path = path + ".txt";
+                }
+                String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
                 SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
             }
         });
         exitItem.addActionListener(e ->{
             String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
             if (path != null) {
-                String Filename = "usergames/" + board.user.getUsername() + "/" + board.name + ".txt";
+                if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
+                    path = path + ".txt";
+                }
+                String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
                 SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+                System.exit(0);
             }
-            
+
         });
-        loadItem.addActionListener(e ->{});
+        loadItem.addActionListener(e ->{
+            String path = LoadFileFrame.showOpenDialog(board.user.getUsername());
+            if(path != null){
+                JOptionPane.showMessageDialog(this, path);
+                int a = path.length() - 1;
+                while(!path.substring(a , a + 1).equals("\\")){
+                    a -= 1;
+                }
+                board.name = path.substring(a + 1 , path.length() - 4);
+                JOptionPane.showMessageDialog(this, board.name);
+                board.initializePieces(false);
+                board.name = "temp";
+            }
+
+        });
 
         JLabel statuslabel = new JLabel(statusText(board));
         JLabel turnLabel = new JLabel(turnText(board));

@@ -47,6 +47,7 @@ public class Board {
         name = gamename;
         user.games.add(name);
         initializePieces(false);
+        name = "temp";
     }
     public void reset() {
         for (int row = 0; row < ROWS; row++) {
@@ -80,7 +81,7 @@ public class Board {
         changes.addPropertyChangeListener("turn", listener);
     }
 
-    private boolean initializePieces(boolean temp) {
+    public boolean initializePieces(boolean temp) {
         if(temp){
             pieces[9][3] = new AdvisorPiece(true);
             pieces[9][4] = new GeneralPiece(true);
@@ -129,13 +130,21 @@ public class Board {
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
         }
-        updateStatus();
-        back();
         if(list.size() / 10 % 2 == 0){
             redTurn = false;
         }else{
             redTurn = true;
         }
+        writeFile("usergames/" + user.getUsername() + "/" + "temp" + ".txt", list, false);
+        GameStatus previousStatus = status;
+        if (!hasLegalMove() && !isGeneralSafe(redTurn)) {
+            status = redTurn ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
+        } else if (!hasLegalMove() && isGeneralSafe(redTurn)) {
+            status = redTurn ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
+        } else {
+            status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
+        }
+        changes.firePropertyChange("status", previousStatus, status);
         return true;
         
     }

@@ -35,7 +35,7 @@ public class SaveFileFrame {
         
         // 设置当前目录（可选，默认是用户主目录）
         String rootDir = System.getProperty("user.dir");
-        String Path = rootDir + "/usergames/" + username;
+        String Path = rootDir + "\\usergames\\" + username;
         fileChooser.setCurrentDirectory(new File(Path));
         
         // 设置对话框标题

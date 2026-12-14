@@ -40,12 +40,12 @@ public class LoadFileFrame {
     /**
      * 显示打开文件对话框
      */
-    private static String showOpenDialog(String username) {
+    public static String showOpenDialog(String username) {
         JFileChooser fileChooser = new JFileChooser();
         
         // 设置当前目录
         String rootDir = System.getProperty("user.dir");
-        String Path = rootDir + "/usergames/" + username;
+        String Path = rootDir + "\\usergames\\" + username;
         fileChooser.setCurrentDirectory(new File(Path));
         
         // 设置文件过滤器：只允许选择 .txt 文件
@@ -76,7 +76,7 @@ public class LoadFileFrame {
     /**
      * 读取文件内容为 List<String>
      */
-    private static List<String> readFileContent(String filePath) {
+    public static List<String> readFileContent(String filePath) {
         List<String> lines = new ArrayList<>();
         
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
