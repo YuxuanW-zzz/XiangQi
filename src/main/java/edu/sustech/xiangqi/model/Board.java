@@ -136,15 +136,7 @@ public class Board {
             redTurn = true;
         }
         writeFile("usergames/" + user.getUsername() + "/" + "temp" + ".txt", list, false);
-        GameStatus previousStatus = status;
-        if (!hasLegalMove() && !isGeneralSafe(redTurn)) {
-            status = redTurn ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
-        } else if (!hasLegalMove() && isGeneralSafe(redTurn)) {
-            status = redTurn ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
-        } else {
-            status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
-        }
-        changes.firePropertyChange("status", previousStatus, status);
+        changes.firePropertyChange("turn", !redTurn, redTurn);
         return true;
         
     }

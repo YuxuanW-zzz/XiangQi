@@ -117,13 +117,11 @@ public final class ChessFrame extends JFrame {
         loadItem.addActionListener(e ->{
             String path = LoadFileFrame.showOpenDialog(board.user.getUsername());
             if(path != null){
-                JOptionPane.showMessageDialog(this, path);
                 int a = path.length() - 1;
                 while(!path.substring(a , a + 1).equals("\\")){
                     a -= 1;
                 }
                 board.name = path.substring(a + 1 , path.length() - 4);
-                JOptionPane.showMessageDialog(this, board.name);
                 board.initializePieces(false);
                 board.name = "temp";
             }
