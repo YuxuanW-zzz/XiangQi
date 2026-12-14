@@ -93,13 +93,20 @@ public final class ChessFrame extends JFrame {
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
         saveItem.addActionListener(e ->{
-            String path = SaveFileFrame.showSaveDialog();
+            String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
             if (path != null) {
                 String Filename = "usergames/" + board.user.getUsername() + "/" + board.name + ".txt";
                 SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
             }
         });
-        exitItem.addActionListener(e ->{});
+        exitItem.addActionListener(e ->{
+            String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
+            if (path != null) {
+                String Filename = "usergames/" + board.user.getUsername() + "/" + board.name + ".txt";
+                SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+            }
+            
+        });
         loadItem.addActionListener(e ->{});
 
         JLabel statuslabel = new JLabel(statusText(board));

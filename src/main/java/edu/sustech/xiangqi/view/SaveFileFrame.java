@@ -29,12 +29,14 @@ public class SaveFileFrame {
      * 显示系统原生的“保存文件”对话框
      * @return 选中的文件绝对路径，如果取消则返回 null
      */
-    public static String showSaveDialog() {
+    public static String showSaveDialog(String username) {
         // 创建文件选择器
         JFileChooser fileChooser = new JFileChooser();
         
         // 设置当前目录（可选，默认是用户主目录）
-        fileChooser.setCurrentDirectory(new File(System.getProperty("user.home")));
+        String rootDir = System.getProperty("user.dir");
+        String Path = rootDir + "/usergames/" + username;
+        fileChooser.setCurrentDirectory(new File(Path));
         
         // 设置对话框标题
         fileChooser.setDialogTitle("保存数据文件");
