@@ -93,24 +93,38 @@ public final class ChessFrame extends JFrame {
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
         saveItem.addActionListener(e ->{
-            String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
-            if (path != null) {
-                if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
-                    path = path + ".txt";
+            if(board.user.getUsername().equals("visitor")){
+                JOptionPane.showMessageDialog(this, "抱歉，游客登陆模式下无法保存。");
+            }else{
+                String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
+                if (path != null) {
+                    if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
+                        path = path + ".txt";
+                    }
+                    String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
+                    SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+                    JOptionPane.showMessageDialog(this, "保存成功！");
+                }else{
+                    JOptionPane.showMessageDialog(this, "保存失败！");
                 }
-                String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
-                SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
             }
         });
         exitItem.addActionListener(e ->{
-            String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
-            if (path != null) {
-                if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
-                    path = path + ".txt";
+            if(board.user.getUsername().equals("visitor")){
+                JOptionPane.showMessageDialog(this, "抱歉，游客登陆模式下无法保存。");
+            }else{
+                String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
+                if (path != null) {
+                    if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
+                        path = path + ".txt";
+                    }
+                    String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
+                    SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+                    JOptionPane.showMessageDialog(this, "保存成功！");
+                    System.exit(0);
+                }else{
+                    JOptionPane.showMessageDialog(this, "保存失败！");
                 }
-                String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
-                SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
-                System.exit(0);
             }
 
         });
@@ -121,9 +135,20 @@ public final class ChessFrame extends JFrame {
                 while(!path.substring(a , a + 1).equals("\\")){
                     a -= 1;
                 }
-                board.name = path.substring(a + 1 , path.length() - 4);
-                board.initializePieces(false);
-                board.name = "temp";
+                String gamename = path.substring(a + 1 , path.length() - 4);
+                int b = a - 1;
+                while(!path.substring(b , b + 1).equals("\\")){
+                    b -= 1;
+                }
+                String username = path.substring(b + 1 , a);
+                if(!username.equals(board.user.getUsername())){
+                    JOptionPane.showMessageDialog(this, "抱歉，您只能读取自己的存档。");
+                }else{
+                    board.name = gamename;
+                    board.initializePieces(false);
+                    board.name = "temp";
+                }
+                
             }
 
         });
