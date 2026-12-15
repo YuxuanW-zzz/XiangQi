@@ -124,14 +124,22 @@ public class Board {
         }
         String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
         List<String> list = readFile(Filename);
-        if (list == null || list.isEmpty() || list.size() % 10 != 0) {
+        if (list == null || list.isEmpty() || list.size() % 11 != 0) {
             return false;
         }
-        for(String s : list){
+        for(int j = 0; j < list.size();j++){
+            if(j % 11 == 0){
+                if(!(list.get(j).equals("1") || list.get(j).equals("0"))){
+                    return false;
+                }else{
+                    continue;
+                }
+            }
+            String s = list.get(j);
             if(s.length() != 18){
                 return false;
             }
-            for(int i = 0; i< 9;i++){
+            for(int i = 0; i < 9;i++){
                 if(s.substring(i * 2 + 1, i * 2 + 2).equals("N")){
                     if(!s.substring(i * 2, i * 2 + 1).equals("N")){
                         return false;
@@ -157,10 +165,10 @@ public class Board {
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
         }
-        if(list.size() / 10 % 2 == 0){
-            redTurn = false;
-        }else{
+        if(list.get(list.size() - 11).equals("1")){
             redTurn = true;
+        }else{
+            redTurn = false;
         }
         writeFile("usergames/" + user.getUsername() + "/" + "temp" + ".txt", list, false);
         changes.firePropertyChange("turn", !redTurn, redTurn);
@@ -170,6 +178,11 @@ public class Board {
     public List<String> getStatusString(){
         String line;
         List<String> out = new ArrayList<>();
+        if(redTurn){
+            out.add("1");
+        }else{
+            out.add("0");
+        }
         for(int i = 0;i <= 9 ; i++){
             line = "";
             for(int j = 0;j <= 8 ; j++){
@@ -308,10 +321,10 @@ public class Board {
     public boolean back(){
         String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
         List<String> list = readFile(Filename);
-        if (list == null || list.isEmpty() || list.size() == 10) {
+        if (list == null || list.isEmpty() || list.size() == 11) {
             return false;
         }
-        list.subList(list.size() - 10, list.size()).clear();
+        list.subList(list.size() - 11, list.size()).clear();
         writeFile(Filename, list , false);
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
