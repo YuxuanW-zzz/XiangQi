@@ -2,6 +2,8 @@ package edu.sustech.xiangqi;
 import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.ChessFrame;
+import edu.sustech.xiangqi.view.LoadFileFrame;
+
 import java.util.ArrayList;
 
 import javax.swing.*;
@@ -106,50 +108,49 @@ public class Main {
                         int choice = JOptionPane.showOptionDialog(loginFrame, "请选择游戏方式", "登录成功", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
                         
                         Board board;
-
-                        if (choice == 0) {
+                        if (choice == 1) {
                             board = new Board(user);
-                        } else if (choice == 1) { 
-                            
-                            ArrayList<String> list = new ArrayList<>();
-
-                            for (String f : user.games) {
-                                if (f.endsWith(".txt")) {
-                                    list.add(f);
+                            ChessFrame frame = new ChessFrame(board);
+                            ChessController controller = new ChessController(board, frame.getBoardPanel());
+                            frame.getBoardPanel().addMouseListener(controller);
+                            frame.setVisible(true);
+                            loginFrame.dispose();
+                            beginFrame.dispose();
+                        } else if (choice == 0) { 
+                            String path = LoadFileFrame.showOpenDialog(user.getUsername());
+                            if(path != null){
+                                int a = path.length() - 1;
+                                while(!path.substring(a , a + 1).equals("\\")){
+                                    a -= 1;
                                 }
-                            }
-                            String[] saves = list.toArray(new String[0]);
-                            if (saves.length == 0) {
-                                JOptionPane.showMessageDialog(loginFrame, "没有找到现有的游戏，开始新游戏");
-                                board = new Board(user);
-                            } else {
-                                
-                                String file = (String) JOptionPane.showInputDialog(loginFrame, "选择一个游戏文件", "选择游戏", JOptionPane.PLAIN_MESSAGE, null, saves, saves[0]);
-                                if (file != null) {
-                                    board = new Board(user, file);
-                                } else {
-                                    return;
+                                String gamename = path.substring(a + 1 , path.length() - 4);
+                                int b = a - 1;
+                                while(!path.substring(b , b + 1).equals("\\")){
+                                    b -= 1;
                                 }
-
-                                String gamename =  file.substring(0, file.length() - 4); //去掉文件名末尾的 .txt
-
-                                board = new Board(user, gamename);
-
-                                if (board.getStatus() == null) {
-                                    JOptionPane.showMessageDialog(loginFrame, "存档无效或无法读取");
-                                    return;
+                                String username = path.substring(b + 1 , a);
+                                if(!username.equals(user.getUsername())){
+                                    JOptionPane.showMessageDialog(null, "抱歉，您只能读取自己的存档。");
+                                }else{
+                                    board = new Board(user , gamename);
+                                    ChessFrame frame = new ChessFrame(board);
+                                    ChessController controller = new ChessController(board, frame.getBoardPanel());
+                                    frame.getBoardPanel().addMouseListener(controller);
+                                    frame.setVisible(true);
+                                    loginFrame.dispose();
+                                    beginFrame.dispose();
                                 }
                             }
                         } else {
                             return;
                         }
 
-                        ChessFrame frame = new ChessFrame(board);
-                        ChessController controller = new ChessController(board, frame.getBoardPanel());
-                        frame.getBoardPanel().addMouseListener(controller);
-                        frame.setVisible(true);
-                        loginFrame.dispose();
-                        beginFrame.dispose();
+                        // ChessFrame frame = new ChessFrame(board);
+                        // ChessController controller = new ChessController(board, frame.getBoardPanel());
+                        // frame.getBoardPanel().addMouseListener(controller);
+                        // frame.setVisible(true);
+                        // loginFrame.dispose();
+                        // beginFrame.dispose();
                     } catch (IOException ex) {
                         JOptionPane.showMessageDialog(loginFrame, "读取用户文件失败：" + ex.getMessage());
                     }

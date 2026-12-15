@@ -47,18 +47,19 @@ public class Board {
     public Board(User user){
         this.user = user;
         name = "temp";
-        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
-        List<String> list = readFile(Filename);
-        if(!list.isEmpty()){
-            int result = JOptionPane.showConfirmDialog(null , "是否恢复到上次退出时状态", "Game Over", JOptionPane.YES_NO_OPTION);
-            if (result == JOptionPane.YES_OPTION) {
-                initializePieces(false);
-            }else{
-                initializePieces(true);
-            }
-        }else{
-            initializePieces(true);
-        }
+        // String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        // List<String> list = readFile(Filename);
+        // if(!list.isEmpty()){
+        //     int result = JOptionPane.showConfirmDialog(null , "是否恢复到上次退出时状态", "Game Over", JOptionPane.YES_NO_OPTION);
+        //     if (result == JOptionPane.YES_OPTION) {
+        //         initializePieces(false);
+        //     }else{
+        //         initializePieces(true);
+        //     }
+        // }else{
+        //     initializePieces(true);
+        // }
+        initializePieces(true);
         
     }
     public Board(User user , String gamename) {
