@@ -1,6 +1,8 @@
 package edu.sustech.xiangqi.model;
 
 import edu.sustech.xiangqi.User;
+import edu.sustech.xiangqi.controller.ChessController;
+import edu.sustech.xiangqi.view.ChessFrame;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.BufferedReader;
@@ -39,13 +41,23 @@ public class Board {
     public Board(User user){
         this.user = user;
         name = "temp";
-        user.games.add(name);
-        initializePieces(true);
+        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
+        List<String> list = readFile(Filename);
+        if(!list.isEmpty()){
+            int result = JOptionPane.showConfirmDialog(null , "是否恢复到上次退出时状态", "Game Over", JOptionPane.YES_NO_OPTION);
+            if (result == JOptionPane.YES_OPTION) {
+                initializePieces(false);
+            }else{
+                initializePieces(true);
+            }
+        }else{
+            initializePieces(true);
+        }
+        
     }
     public Board(User user , String gamename) {
         this.user = user;
         name = gamename;
-        user.games.add(name);
         initializePieces(false);
         name = "temp";
     }
@@ -165,6 +177,8 @@ public class Board {
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
         }
+        updateStatus();
+        back();
         if(list.get(list.size() - 11).equals("1")){
             redTurn = true;
         }else{
@@ -329,7 +343,11 @@ public class Board {
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));
         }
-        redTurn = !redTurn;
+        if(list.get(list.size() - 11).equals("1")){
+            redTurn = true;
+        }else{
+            redTurn = false;
+        }
         changes.firePropertyChange("turn", !redTurn, redTurn);
         return true;
     }
