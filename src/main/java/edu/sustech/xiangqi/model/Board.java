@@ -124,8 +124,35 @@ public class Board {
         }
         String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
         List<String> list = readFile(Filename);
-        if (list == null || list.isEmpty()) {
+        if (list == null || list.isEmpty() || list.size() % 10 != 0) {
             return false;
+        }
+        for(String s : list){
+            if(s.length() != 18){
+                return false;
+            }
+            for(int i = 0; i< 9;i++){
+                if(s.substring(i * 2 + 1, i * 2 + 2).equals("N")){
+                    if(!s.substring(i * 2, i * 2 + 1).equals("N")){
+                        return false;
+                    }
+                }else if(s.substring(i * 2 + 1, i * 2 + 2).equals("R") || s.substring(i * 2 + 1, i * 2 + 2).equals("B")){
+                    switch (s.substring(i * 2, i * 2 + 1)) {
+                        case "A":
+                        case "B":
+                        case "C":
+                        case "G":
+                        case "H":
+                        case "P":
+                        case "X":
+                            break;
+                        default:
+                            return false;
+                    }
+                }else{
+                    return false;
+                }
+            }
         }
         for(int i = 0;i <= 9;i++){
             pieces[9 - i] = translate(list.get(list.size()- i - 1));

@@ -145,10 +145,11 @@ public final class ChessFrame extends JFrame {
                     JOptionPane.showMessageDialog(this, "抱歉，您只能读取自己的存档。");
                 }else{
                     board.name = gamename;
-                    board.initializePieces(false);
+                    if(!board.initializePieces(false)){
+                        JOptionPane.showMessageDialog(this, "数据文件出错！");
+                    }
                     board.name = "temp";
                 }
-                
             }
 
         });

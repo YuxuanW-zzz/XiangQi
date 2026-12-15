@@ -14,11 +14,6 @@ import java.util.jar.Attributes.Name;
 
 // 程序入口
 public class Main {
-    private static int boardname(String username){
-        File file = new File("./boards/%s",username);
-        File[] files = file.listFiles();
-        return files.length;
-    }
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
