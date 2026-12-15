@@ -28,6 +28,12 @@ public class Board {
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
     private boolean redTurn = true;
+
+    private String lastMove = "暂无";
+    public String getLastMove() {
+    return lastMove;
+    }
+
     public enum GameStatus { IN_PROGRESS, CHECK, 
         RED_WINS_CHECKMATE, BLACK_WINS_CHECKMATE, 
         RED_WINS_STALEMATE, BLACK_WINS_STALEMATE,
@@ -183,6 +189,7 @@ public class Board {
         }
 
         Piece piece = getPieceAt(fromRow, fromCol);
+        Piece target = getPieceAt(toRow, toCol);
         if (piece == null || piece.isRed() != redTurn) {
             return false;
         }
@@ -190,6 +197,16 @@ public class Board {
         if (!moveIfLegal(piece, fromRow, fromCol, toRow, toCol, true)) {
             return false;
         }
+
+        lastMove = String.format("%s %s (%d,%d) → (%d,%d)",
+        piece.isRed() ? "红方" : "黑方",
+        piece.getName(),
+        fromRow, fromCol, toRow, toCol);
+
+        if (target != null) {
+            lastMove += " (吃子)";
+        }
+
         boolean previousTurn = redTurn;
         redTurn = !redTurn;
         changes.firePropertyChange("turn", previousTurn, redTurn);

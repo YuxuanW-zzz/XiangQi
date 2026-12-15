@@ -129,6 +129,10 @@ public final class ChessFrame extends JFrame {
         });
 
         JLabel statuslabel = new JLabel(statusText(board));
+        JLabel lastMoveLabel = new JLabel("Last Move: " + board.getLastMove());
+        lastMoveLabel.setBounds(boardPanel.getPreferredSize().width + 10, 70, 300, 30);
+        boardPanel.add(lastMoveLabel);
+
         JLabel turnLabel = new JLabel(turnText(board));
         JLabel userLabel = new JLabel("User: " + board.user.getUsername());
         userLabel.setBounds(boardPanel.getPreferredSize().width + 10, 0, 200, 30);
@@ -150,7 +154,12 @@ public final class ChessFrame extends JFrame {
                 }
             }
         });
-        board.addTurnListener(event -> turnLabel.setText(turnText(board)));
+        
+        board.addTurnListener(event -> {
+            turnLabel.setText(turnText(board));
+            lastMoveLabel.setText("Last Move: " + board.getLastMove());
+        });
+        
         statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 20, 200, 30);
         boardPanel.add(statuslabel);
         setContentPane(boardPanel);
