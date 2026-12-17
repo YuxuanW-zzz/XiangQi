@@ -34,9 +34,7 @@ public class SaveFileFrame {
         JFileChooser fileChooser = new JFileChooser();
         
         // 设置当前目录（可选，默认是用户主目录）
-        String rootDir = System.getProperty("user.dir");
-        String Path = rootDir + "\\usergames\\" + username;
-        fileChooser.setCurrentDirectory(new File(Path));
+        fileChooser.setCurrentDirectory(new File("usergames", username));
         
         // 设置对话框标题
         fileChooser.setDialogTitle("保存数据文件");

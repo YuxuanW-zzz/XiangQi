@@ -112,9 +112,9 @@ public class Main {
                         
                         Board board;
 
-                        if (choice == 0) {
+                        if (choice == 1) {
                             board = new Board(user);
-                        } else if (choice == 1) { 
+                        } else if (choice == 0) {
                             
                             ArrayList<String> list = new ArrayList<>();
 
@@ -130,9 +130,7 @@ public class Main {
                             } else {
                                 
                                 String file = (String) JOptionPane.showInputDialog(loginFrame, "选择一个游戏文件", "选择游戏", JOptionPane.PLAIN_MESSAGE, null, saves, saves[0]);
-                                if (file != null) {
-                                    board = new Board(user, file);
-                                } else {
+                                if (file == null) {
                                     return;
                                 }
 

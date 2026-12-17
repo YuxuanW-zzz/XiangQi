@@ -11,6 +11,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -122,29 +124,50 @@ public class Board {
             pieces[3][4] = new BingPiece(false);
             pieces[3][6] = new BingPiece(false);
             pieces[3][8] = new BingPiece(false);
-            writeFile("usergames/" + user.getUsername() + "/" + name + ".txt", getStatusString(), false);
-            updateStatus();
-            back();
             redTurn = true;
+            lastMove = "暂无";
+            savePosition(false);
+            updateStatus();
             return true;
         }
-        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
-        List<String> list = readFile(Filename);
-        if (list == null || list.isEmpty()) {
+        return loadGame(Path.of("usergames", user.getUsername(), name + ".txt"));
+    }
+
+    public Path historyPath() {
+        return Path.of("usergames", user.getUsername(), "temp.txt");
+    }
+
+    public boolean loadGame(Path source) {
+        try {
+            List<String> history = Files.readAllLines(source);
+            if (history.isEmpty() || history.size() % ROWS != 0) {
+                return false;
+            }
+            for (String row : history) {
+                if (!row.matches("(NN|[ABCGHPX][RB]){9}")) {
+                    return false;
+                }
+            }
+            // 导入完整历史，后续走棋和悔棋只修改临时文件。
+            if (!source.toAbsolutePath().normalize().equals(historyPath().toAbsolutePath().normalize())) {
+                Files.write(historyPath(), history);
+            }
+            restorePosition(history, "暂无");
+            return true;
+        } catch (IOException ex) {
             return false;
         }
-        for(int i = 0;i <= 9;i++){
-            pieces[9 - i] = translate(list.get(list.size()- i - 1));
+    }
+
+    private void restorePosition(List<String> history, String moveText) {
+        int start = history.size() - ROWS;
+        for (int row = 0; row < ROWS; row++) {
+            pieces[row] = translate(history.get(start + row));
         }
-        if(list.size() / 10 % 2 == 0){
-            redTurn = false;
-        }else{
-            redTurn = true;
-        }
-        writeFile("usergames/" + user.getUsername() + "/" + "temp" + ".txt", list, false);
+        redTurn = (history.size() / ROWS) % 2 == 1;
+        lastMove = moveText;
         changes.firePropertyChange("turn", !redTurn, redTurn);
-        return true;
-        
+        updateStatus();
     }
     public List<String> getStatusString(){
         String line;
@@ -210,6 +233,7 @@ public class Board {
         boolean previousTurn = redTurn;
         redTurn = !redTurn;
         changes.firePropertyChange("turn", previousTurn, redTurn);
+        savePosition(true);
         updateStatus();
         return true;
     }
@@ -295,21 +319,25 @@ public class Board {
     }
 
     //悔棋
-    public boolean back(){
-        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
-        List<String> list = readFile(Filename);
-        if (list == null || list.isEmpty() || list.size() == 10) {
+    public boolean back() {
+        try {
+            List<String> history = Files.readAllLines(historyPath());
+            if (history.size() < 2 * ROWS || history.size() % ROWS != 0) {
+                return false;
+            }
+            history = history.subList(0, history.size() - ROWS);
+            Files.write(historyPath(), history);
+            restorePosition(history, "悔棋");
+            return true;
+        } catch (IOException ex) {
             return false;
         }
-        list.subList(list.size() - 10, list.size()).clear();
-        writeFile(Filename, list , false);
-        for(int i = 0;i <= 9;i++){
-            pieces[9 - i] = translate(list.get(list.size()- i - 1));
-        }
-        redTurn = !redTurn;
-        changes.firePropertyChange("turn", !redTurn, redTurn);
-        return true;
     }
+
+    private void savePosition(boolean appendHistory) {
+        writeFile(historyPath().toString(), getStatusString(), appendHistory);
+    }
+
     private void updateStatus(){
         GameStatus previousStatus = status;
         if (!hasLegalMove() && !isGeneralSafe(redTurn)) {
@@ -319,8 +347,6 @@ public class Board {
         } else {
             status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
         }
-        String Filename = "usergames/" + user.getUsername() + "/" + name + ".txt";
-        writeFile(Filename, getStatusString(), true);
         changes.firePropertyChange("status", previousStatus, status);
     }
     public  static List<String> readFile(String FILE_PATH) {

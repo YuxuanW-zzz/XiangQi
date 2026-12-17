@@ -44,9 +44,7 @@ public class LoadFileFrame {
         JFileChooser fileChooser = new JFileChooser();
         
         // 设置当前目录
-        String rootDir = System.getProperty("user.dir");
-        String Path = rootDir + "\\usergames\\" + username;
-        fileChooser.setCurrentDirectory(new File(Path));
+        fileChooser.setCurrentDirectory(new File("usergames", username));
         
         // 设置文件过滤器：只允许选择 .txt 文件
         // 这会让用户在界面上只能看到 .txt 文件，除非他手动切换过滤器

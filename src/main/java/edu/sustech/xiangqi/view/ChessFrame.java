@@ -4,10 +4,7 @@ import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
 import javax.swing.*;
 import java.awt.*;
-import java.io.File;
-import edu.sustech.xiangqi.view.SaveFileFrame;
-
-import java.io.FileWriter;
+import java.nio.file.Path;
 
 public final class ChessFrame extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -98,8 +95,7 @@ public final class ChessFrame extends JFrame {
                 if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
                     path = path + ".txt";
                 }
-                String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
-                SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+                SaveFileFrame.saveDataToFile(path, Board.readFile(board.historyPath().toString()));
             }
         });
         exitItem.addActionListener(e ->{
@@ -108,22 +104,15 @@ public final class ChessFrame extends JFrame {
                 if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
                     path = path + ".txt";
                 }
-                String Filename = "usergames\\" + board.user.getUsername() + "\\" + board.name + ".txt";
-                SaveFileFrame.saveDataToFile(path, Board.readFile(Filename));
+                SaveFileFrame.saveDataToFile(path, Board.readFile(board.historyPath().toString()));
                 System.exit(0);
             }
 
         });
         loadItem.addActionListener(e ->{
             String path = LoadFileFrame.showOpenDialog(board.user.getUsername());
-            if(path != null){
-                int a = path.length() - 1;
-                while(!path.substring(a , a + 1).equals("\\")){
-                    a -= 1;
-                }
-                board.name = path.substring(a + 1 , path.length() - 4);
-                board.initializePieces(false);
-                board.name = "temp";
+            if (path != null && !board.loadGame(Path.of(path))) {
+                JOptionPane.showMessageDialog(this, "存档无效或无法读取");
             }
 
         });
@@ -156,6 +145,7 @@ public final class ChessFrame extends JFrame {
         });
         
         board.addTurnListener(event -> {
+            boardPanel.repaint();
             turnLabel.setText(turnText(board));
             lastMoveLabel.setText("Last Move: " + board.getLastMove());
         });
