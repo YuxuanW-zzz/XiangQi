@@ -13,6 +13,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
+import java.util.List;
 
 // 绘制棋盘、棋子和选中效果
 public final class BoardPanel extends JPanel {
@@ -21,10 +22,13 @@ public final class BoardPanel extends JPanel {
     private static final int MARGIN = 36;
     private static final int PIECE_RADIUS = 21;
     private static final int HIT_RADIUS = 23;
+    private static final Color SELECTION_COLOR = new Color(31, 120, 119);
+    private static final Color CAPTURE_COLOR = new Color(205, 83, 12);
 
     private final Board board;
     private int highlightedRow = -1;
     private int highlightedCol = -1;
+    private List<Board.Position> destinations = List.of();
 
     public BoardPanel(Board board) {
         this.board = board;
@@ -62,7 +66,7 @@ public final class BoardPanel extends JPanel {
     public void showSelection(int row, int col) {
         highlightedRow = row;
         highlightedCol = col;
-
+        destinations = board.getLegalDestinations(row, col);
         repaint();
     }
 
@@ -73,7 +77,28 @@ public final class BoardPanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         drawBoard(g);
         drawPieces(g);
+        drawDestinations(g);
         g.dispose();
+    }
+
+    private void drawDestinations(Graphics2D g) {
+        for (Board.Position position : destinations) {
+            int x = screenX(position.col());
+            int y = screenY(position.row());
+            if (board.getPieceAt(position.row(), position.col()) == null) {
+                int radius = 7;
+                g.setColor(SELECTION_COLOR);
+                g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
+                g.setColor(Color.WHITE);
+                g.setStroke(new BasicStroke(1.5f));
+                g.drawOval(x - radius, y - radius, radius * 2, radius * 2);
+            } else {
+                int radius = PIECE_RADIUS + 4;
+                g.setColor(CAPTURE_COLOR);
+                g.setStroke(new BasicStroke(3));
+                g.drawOval(x - radius, y - radius, radius * 2, radius * 2);
+            }
+        }
     }
 
     private void drawBoard(Graphics2D g) {
@@ -115,7 +140,7 @@ public final class BoardPanel extends JPanel {
                 int x = screenX(col);
                 int y = screenY(row);
                 if (row == highlightedRow && col == highlightedCol) {
-                    g.setColor(new Color(31, 120, 119));
+                    g.setColor(SELECTION_COLOR);
                     g.setStroke(new BasicStroke(3));
                     int radius = PIECE_RADIUS + 5;
                     g.drawOval(x - radius, y - radius, radius * 2, radius * 2);

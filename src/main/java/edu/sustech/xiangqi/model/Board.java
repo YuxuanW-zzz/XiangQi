@@ -21,6 +21,7 @@ public class Board {
     public String name;
     public static final int ROWS = 10;
     public static final int COLS = 9;
+    public record Position(int row, int col) {}
     private static final int POSITION_LINES = ROWS + 1; // 行棋方和十行棋盘
 
     // 存储棋子位置
@@ -121,6 +122,7 @@ public class Board {
             redTurn = true;
             lastMove = "暂无";
             savePosition(false);
+            changes.firePropertyChange("turn", null, redTurn);
             updateStatus();
             return true;
         }
@@ -223,25 +225,36 @@ public class Board {
         return pieces[row][col];
     }
 
+    public boolean canSelect(int row, int col) {
+        Piece piece = getPieceAt(row, col);
+        return (status == GameStatus.IN_PROGRESS || status == GameStatus.CHECK)
+                && piece != null && piece.isRed() == redTurn;
+    }
+
+    public List<Position> getLegalDestinations(int fromRow, int fromCol) {
+        if (!canSelect(fromRow, fromCol)) {
+            return List.of();
+        }
+        Piece piece = pieces[fromRow][fromCol];
+        List<Position> destinations = new ArrayList<>();
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < COLS; col++) {
+                // 只试走，检查将帅安全后还原局面。
+                if (moveIfLegal(piece, fromRow, fromCol, row, col, false)) {
+                    destinations.add(new Position(row, col));
+                }
+            }
+        }
+        return destinations;
+    }
+
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
-        if (status == GameStatus.DRAW || status == GameStatus.RED_WINS || status == GameStatus.BLACK_WINS) {
-            return false;
-        }
-        if (status == GameStatus.RED_WINS_CHECKMATE || status == GameStatus.BLACK_WINS_CHECKMATE || status == GameStatus.RED_WINS_STALEMATE || status == GameStatus.BLACK_WINS_STALEMATE) {
-            return false;
-        }
-        if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {
-            return false;
-        }
-        if (fromRow == toRow && fromCol == toCol) {
+        if (!canSelect(fromRow, fromCol) || !isInside(toRow, toCol)) {
             return false;
         }
 
         Piece piece = getPieceAt(fromRow, fromCol);
         Piece target = getPieceAt(toRow, toCol);
-        if (piece == null || piece.isRed() != redTurn) {
-            return false;
-        }
 
         if (!moveIfLegal(piece, fromRow, fromCol, toRow, toCol, true)) {
             return false;

@@ -1,7 +1,6 @@
 package edu.sustech.xiangqi.controller;
 
 import edu.sustech.xiangqi.model.Board;
-import edu.sustech.xiangqi.model.Piece;
 import edu.sustech.xiangqi.view.BoardPanel;
 
 import javax.swing.*;
@@ -22,6 +21,9 @@ public class ChessController extends MouseAdapter {
     public ChessController(Board board, BoardPanel boardPanel) {
         this.board = board;
         this.boardPanel = boardPanel;
+        // 走棋、悔棋、读档或对局结束后，旧局面的落点提示失效。
+        board.addTurnListener(event -> clearSelection());
+        board.addStatusListener(event -> clearSelection());
     }
 
     @Override
@@ -44,26 +46,12 @@ public class ChessController extends MouseAdapter {
             return;
         }
 
-        Piece clickedPiece = board.getPieceAt(row, col);
-        if (selectedRow == -1) {
-            if (clickedPiece != null) {
-                select(row, col);
-            }
-            return;
-        }
-
-        // 点击另一枚己方棋子时切换选择
-        Piece selectedPiece = board.getPieceAt(selectedRow, selectedCol);
-        if (clickedPiece != null && selectedPiece != null
-                && clickedPiece.isRed() == selectedPiece.isRed()) {
+        if (board.canSelect(row, col)) {
             select(row, col);
             return;
         }
 
-        // 移动失败时保留选择，用户可以继续选择其他落点
-        if (board.tryMove(selectedRow, selectedCol, row, col)) {
-            clearSelection();
-        }else{
+        if (selectedRow != -1 && !board.tryMove(selectedRow, selectedCol, row, col)) {
             clearSelection();
         }
     }
