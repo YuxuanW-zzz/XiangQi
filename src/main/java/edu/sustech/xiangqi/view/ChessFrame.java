@@ -4,7 +4,10 @@ import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class ChessFrame extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -23,7 +26,7 @@ public final class ChessFrame extends JFrame {
         restartButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
-                Board newBoard = new Board(board.user , board.name);
+                Board newBoard = new Board(board.user);
                 ChessFrame newFrame = new ChessFrame(newBoard);
                 ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
                 newFrame.getBoardPanel().addMouseListener(controller);
@@ -89,32 +92,18 @@ public final class ChessFrame extends JFrame {
         fileMenu.add(exitItem);
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
-        saveItem.addActionListener(e ->{
-            String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
-            if (path != null) {
-                if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
-                    path = path + ".txt";
-                }
-                SaveFileFrame.saveDataToFile(path, Board.readFile(board.historyPath().toString()));
-            }
-        });
-        exitItem.addActionListener(e ->{
-            String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
-            if (path != null) {
-                if(!path.substring(path.length() - 4, path.length()).equals(".txt")){
-                    path = path + ".txt";
-                }
-                SaveFileFrame.saveDataToFile(path, Board.readFile(board.historyPath().toString()));
+        saveItem.addActionListener(e -> saveGame(board));
+        exitItem.addActionListener(e -> {
+            if (saveGame(board)) {
                 System.exit(0);
             }
-
         });
-        loadItem.addActionListener(e ->{
+        loadItem.addActionListener(e -> {
             String path = LoadFileFrame.showOpenDialog(board.user.getUsername());
-            if (path != null && !board.loadGame(Path.of(path))) {
-                JOptionPane.showMessageDialog(this, "存档无效或无法读取");
+            if (path != null) {
+                boolean loaded = board.loadGame(Path.of(path));
+                JOptionPane.showMessageDialog(this, loaded ? "导入成功" : "存档无效或无法读取");
             }
-
         });
 
         JLabel statuslabel = new JLabel(statusText(board));
@@ -157,6 +146,28 @@ public final class ChessFrame extends JFrame {
         setResizable(false);
         setLocationRelativeTo(null);
 
+    }
+
+    private boolean saveGame(Board board) {
+        if (board.user.getUsername().equals("visitor")) {
+            JOptionPane.showMessageDialog(this, "抱歉，游客登录模式下无法保存。");
+            return false;
+        }
+        String path = SaveFileFrame.showSaveDialog(board.user.getUsername());
+        if (path == null) {
+            return false;
+        }
+        if (!path.endsWith(".txt")) {
+            path += ".txt";
+        }
+        try {
+            Files.copy(board.historyPath(), Path.of(path), StandardCopyOption.REPLACE_EXISTING);
+            JOptionPane.showMessageDialog(this, "保存成功！");
+            return true;
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "保存失败：" + ex.getMessage());
+            return false;
+        }
     }
 
     private static String statusText(Board board) {

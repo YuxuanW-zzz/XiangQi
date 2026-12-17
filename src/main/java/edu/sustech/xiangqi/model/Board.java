@@ -5,18 +5,13 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.swing.JOptionPane;
 
 // 保存棋盘数据，并统一检查和执行移动
 
@@ -26,6 +21,7 @@ public class Board {
     public String name;
     public static final int ROWS = 10;
     public static final int COLS = 9;
+    private static final int POSITION_LINES = ROWS + 1; // 行棋方和十行棋盘
 
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
@@ -47,13 +43,11 @@ public class Board {
     public Board(User user){
         this.user = user;
         name = "temp";
-        user.games.add(name);
         initializePieces(true);
     }
     public Board(User user , String gamename) {
         this.user = user;
         name = gamename;
-        user.games.add(name);
         initializePieces(false);
         name = "temp";
     }
@@ -139,17 +133,14 @@ public class Board {
 
     public boolean loadGame(Path source) {
         try {
-            List<String> history = Files.readAllLines(source);
-            if (history.isEmpty() || history.size() % ROWS != 0) {
+            List<String> lines = Files.readAllLines(source);
+            List<String> history = parseHistory(lines);
+            if (history.isEmpty()) {
                 return false;
             }
-            for (String row : history) {
-                if (!row.matches("(NN|[ABCGHPX][RB]){9}")) {
-                    return false;
-                }
-            }
-            // 导入完整历史，后续走棋和悔棋只修改临时文件。
-            if (!source.toAbsolutePath().normalize().equals(historyPath().toAbsolutePath().normalize())) {
+            // 只更新当前对局的临时文件，保留原存档。
+            boolean converted = history.size() != lines.size();
+            if (converted || !source.toAbsolutePath().normalize().equals(historyPath().toAbsolutePath().normalize())) {
                 Files.write(historyPath(), history);
             }
             restorePosition(history, "暂无");
@@ -159,12 +150,42 @@ public class Board {
         }
     }
 
-    private void restorePosition(List<String> history, String moveText) {
-        int start = history.size() - ROWS;
-        for (int row = 0; row < ROWS; row++) {
-            pieces[row] = translate(history.get(start + row));
+    private List<String> parseHistory(List<String> lines) {
+        if (lines.isEmpty()) {
+            return List.of();
         }
-        redTurn = (history.size() / ROWS) % 2 == 1;
+        // 旧版每个局面只有十行，按红方先行、双方交替补上行棋方。
+        boolean legacy = lines.get(0).length() == COLS * 2;
+        int size = legacy ? ROWS : POSITION_LINES;
+        if (lines.size() % size != 0) {
+            return List.of();
+        }
+        List<String> history = legacy ? new ArrayList<>() : lines;
+        for (int start = 0; start < lines.size(); start += size) {
+            if (legacy) {
+                history.add((start / ROWS) % 2 == 0 ? "1" : "0");
+            } else if (!lines.get(start).matches("[01]")) {
+                return List.of();
+            }
+            for (int i = start + size - ROWS; i < start + size; i++) {
+                String row = lines.get(i);
+                if (!row.matches("(NN|[ABCGHPX][RB]){9}")) {
+                    return List.of();
+                }
+                if (legacy) {
+                    history.add(row);
+                }
+            }
+        }
+        return history;
+    }
+
+    private void restorePosition(List<String> history, String moveText) {
+        int start = history.size() - POSITION_LINES;
+        redTurn = history.get(start).equals("1");
+        for (int row = 0; row < ROWS; row++) {
+            pieces[row] = translate(history.get(start + 1 + row));
+        }
         lastMove = moveText;
         changes.firePropertyChange("turn", !redTurn, redTurn);
         updateStatus();
@@ -172,6 +193,11 @@ public class Board {
     public List<String> getStatusString(){
         String line;
         List<String> out = new ArrayList<>();
+        if(redTurn){
+            out.add("1");
+        }else{
+            out.add("0");
+        }
         for(int i = 0;i <= 9 ; i++){
             line = "";
             for(int j = 0;j <= 8 ; j++){
@@ -321,11 +347,11 @@ public class Board {
     //悔棋
     public boolean back() {
         try {
-            List<String> history = Files.readAllLines(historyPath());
-            if (history.size() < 2 * ROWS || history.size() % ROWS != 0) {
+            List<String> history = parseHistory(Files.readAllLines(historyPath()));
+            if (history.size() < 2 * POSITION_LINES) {
                 return false;
             }
-            history = history.subList(0, history.size() - ROWS);
+            history = history.subList(0, history.size() - POSITION_LINES);
             Files.write(historyPath(), history);
             restorePosition(history, "悔棋");
             return true;

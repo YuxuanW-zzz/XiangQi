@@ -60,12 +60,22 @@ public class LoadFileFrame {
             File selectedFile = fileChooser.getSelectedFile();
             
             // 基本校验：确保文件存在且可读
-            if (!selectedFile.exists()) {
-                JOptionPane.showMessageDialog(null, "错误：文件不存在！", "错误", JOptionPane.ERROR_MESSAGE);
+            if (!selectedFile.isFile() || !selectedFile.canRead() || !selectedFile.getName().endsWith(".txt")) {
+                JOptionPane.showMessageDialog(null, "请选择可读取的 .txt 存档。", "错误", JOptionPane.ERROR_MESSAGE);
                 return null;
             }
-            
-            return selectedFile.getAbsolutePath();
+            try {
+                File userDirectory = new File("usergames", username).getCanonicalFile();
+                File save = selectedFile.getCanonicalFile();
+                if (!userDirectory.equals(save.getParentFile()) || !save.getName().endsWith(".txt")) {
+                    JOptionPane.showMessageDialog(null, "抱歉，您只能读取自己的存档。");
+                    return null;
+                }
+                return save.getPath();
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(null, "无法访问存档：" + ex.getMessage());
+                return null;
+            }
         }
         
         return null;
