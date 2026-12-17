@@ -1,5 +1,8 @@
 package edu.sustech.xiangqi.controller;
 
+import edu.sustech.xiangqi.ai.ChessAI;
+import edu.sustech.xiangqi.ai.Difficulty;
+import edu.sustech.xiangqi.ai.Move;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.BoardPanel;
 
@@ -7,28 +10,84 @@ import javax.swing.*;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.HierarchyEvent;
+import java.util.concurrent.ExecutionException;
 
 // 处理点击和选中状态
-public class ChessController extends MouseAdapter {
+public final class ChessController extends MouseAdapter {
     private final Board board;
     private final BoardPanel boardPanel;
 
     // 默认 -1 没有选中任何棋子
     private int selectedRow = -1;
     private int selectedCol = -1;
-    public JLabel label;
+    private Difficulty difficulty; // null 表示本地双人
+    private SwingWorker<Move, Void> worker;
 
     public ChessController(Board board, BoardPanel boardPanel) {
         this.board = board;
         this.boardPanel = boardPanel;
         // 走棋、悔棋、读档或对局结束后，旧局面的落点提示失效。
-        board.addTurnListener(event -> clearSelection());
-        board.addStatusListener(event -> clearSelection());
+        board.addTurnListener(event -> positionChanged());
+        board.addStatusListener(event -> {
+            if (!board.isPlaying()) positionChanged();
+        });
+        boardPanel.addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) positionChanged();
+        });
+    }
+
+    public void setDifficulty(Difficulty mode) {
+        difficulty = mode;
+        positionChanged();
+    }
+
+    public boolean takeBack() {
+        // 电脑已经回应时一起撤销两步，否则只撤销玩家刚走的一步。
+        return board.back(difficulty != null && board.isRedTurn() ? 2 : 1);
+    }
+
+    public boolean computerTurn() {
+        return difficulty != null && !board.isRedTurn() && board.isPlaying();
+    }
+
+    private void positionChanged() {
+        clearSelection();
+        if (worker != null) {
+            worker.cancel(true);
+            worker = null;
+        }
+        if (!computerTurn() || !boardPanel.isShowing()) return;
+
+        ChessAI ai = new ChessAI(board);
+        Difficulty level = difficulty;
+        worker = new SwingWorker<>() {
+            @Override
+            protected Move doInBackground() {
+                return ai.findBestMove(level);
+            }
+
+            @Override
+            protected void done() {
+                if (worker != this) return; // 已经切换对手、悔棋或读档
+                worker = null;
+                if (isCancelled() || !computerTurn() || !boardPanel.isShowing()) return;
+                try {
+                    Move m = get();
+                    if (m != null) board.tryMove(m.fromRow(), m.fromCol(), m.toRow(), m.toCol());
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException ex) {
+                    JOptionPane.showMessageDialog(boardPanel, "搜索失败：" + ex.getCause());
+                }
+            }
+        };
+        worker.execute();
     }
 
     @Override
     public void mouseClicked(MouseEvent event) {
-        if (!SwingUtilities.isLeftMouseButton(event)) {
+        if (computerTurn() || !SwingUtilities.isLeftMouseButton(event)) {
             return;
         }
 

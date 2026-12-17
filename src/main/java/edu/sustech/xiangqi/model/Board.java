@@ -1,6 +1,8 @@
 package edu.sustech.xiangqi.model;
 
 import edu.sustech.xiangqi.User;
+import edu.sustech.xiangqi.ai.Move;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.BufferedReader;
@@ -15,7 +17,7 @@ import java.util.List;
 
 // 保存棋盘数据，并统一检查和执行移动
 
-public class Board {
+public final class Board {
     // 定义棋盘大小
     public User user;
     public String name;
@@ -27,6 +29,9 @@ public class Board {
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
     private boolean redTurn = true;
+    // 只记真实对局的最近 16 个局面，包含行棋方。试走不会追加历史。
+    private static final int HISTORY_LIMIT = 16;
+    private final List<List<String>> recent = new ArrayList<>();
 
     private String lastMove = "暂无";
     public String getLastMove() {
@@ -64,6 +69,10 @@ public class Board {
 
     public boolean isRedTurn() {
         return redTurn;
+    }
+
+    public boolean isPlaying() {
+        return status == GameStatus.IN_PROGRESS || status == GameStatus.CHECK;
     }
 
     public void setStatus(GameStatus status) {
@@ -122,8 +131,7 @@ public class Board {
             redTurn = true;
             lastMove = "暂无";
             savePosition(false);
-            changes.firePropertyChange("turn", null, redTurn);
-            updateStatus();
+            notifyPositionChanged(null);
             return true;
         }
         return loadGame(Path.of("usergames", user.getUsername(), name + ".txt"));
@@ -189,27 +197,23 @@ public class Board {
             pieces[row] = translate(history.get(start + 1 + row));
         }
         lastMove = moveText;
-        changes.firePropertyChange("turn", !redTurn, redTurn);
-        updateStatus();
-    }
-    public List<String> getStatusString(){
-        String line;
-        List<String> out = new ArrayList<>();
-        if(redTurn){
-            out.add("1");
-        }else{
-            out.add("0");
+        recent.clear();
+        for (int i = Math.max(0, history.size() - HISTORY_LIMIT * POSITION_LINES);
+             i < history.size(); i += POSITION_LINES) {
+            recent.add(List.copyOf(history.subList(i, i + POSITION_LINES)));
         }
-        for(int i = 0;i <= 9 ; i++){
-            line = "";
-            for(int j = 0;j <= 8 ; j++){
-                if(pieces[i][j] == null){
-                    line += "NN";
-                }else{
-                    line += pieces[i][j].getstatu();
-                }
+        notifyPositionChanged(null);
+    }
+
+    public List<String> getStatusString() {
+        List<String> out = new ArrayList<>(POSITION_LINES);
+        out.add(redTurn ? "1" : "0");
+        for (Piece[] row : pieces) {
+            StringBuilder line = new StringBuilder(2 * COLS);
+            for (Piece piece : row) {
+                line.append(piece == null ? "NN" : piece.getstatu());
             }
-            out.add(line);
+            out.add(line.toString());
         }
         return out;
     }
@@ -227,8 +231,7 @@ public class Board {
 
     public boolean canSelect(int row, int col) {
         Piece piece = getPieceAt(row, col);
-        return (status == GameStatus.IN_PROGRESS || status == GameStatus.CHECK)
-                && piece != null && piece.isRed() == redTurn;
+        return isPlaying() && piece != null && piece.isRed() == redTurn;
     }
 
     public List<Position> getLegalDestinations(int fromRow, int fromCol) {
@@ -249,7 +252,7 @@ public class Board {
     }
 
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
-        if (!canSelect(fromRow, fromCol) || !isInside(toRow, toCol)) {
+        if (searchOnly || !canSelect(fromRow, fromCol) || !isInside(toRow, toCol)) {
             return false;
         }
 
@@ -271,9 +274,8 @@ public class Board {
 
         boolean previousTurn = redTurn;
         redTurn = !redTurn;
-        changes.firePropertyChange("turn", previousTurn, redTurn);
         savePosition(true);
-        updateStatus();
+        notifyPositionChanged(previousTurn);
         return true;
     }
 
@@ -359,12 +361,16 @@ public class Board {
 
     //悔棋
     public boolean back() {
+        return back(1);
+    }
+
+    public boolean back(int steps) {
         try {
             List<String> history = parseHistory(Files.readAllLines(historyPath()));
-            if (history.size() < 2 * POSITION_LINES) {
+            if (steps < 1 || steps >= history.size() / POSITION_LINES) {
                 return false;
             }
-            history = history.subList(0, history.size() - POSITION_LINES);
+            history = history.subList(0, history.size() - steps * POSITION_LINES);
             Files.write(historyPath(), history);
             restorePosition(history, "悔棋");
             return true;
@@ -374,20 +380,105 @@ public class Board {
     }
 
     private void savePosition(boolean appendHistory) {
-        writeFile(historyPath().toString(), getStatusString(), appendHistory);
+        List<String> position = getStatusString();
+        if (!appendHistory) recent.clear();
+        if (recent.size() == HISTORY_LIMIT) recent.remove(0);
+        recent.add(position);
+        writeFile(historyPath().toString(), position, appendHistory);
     }
 
-    private void updateStatus(){
+    // 真实落子和试走都用同一套判定。只在真实对局中发出事件。
+    private GameStatus calculateStatus() {
+        boolean safe = isGeneralSafe(redTurn);
+        if (hasLegalMove()) return safe ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
+        if (!safe) return redTurn ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
+        return redTurn ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
+    }
+
+    private void notifyPositionChanged(Boolean previousTurn) {
         GameStatus previousStatus = status;
-        if (!hasLegalMove() && !isGeneralSafe(redTurn)) {
-            status = redTurn ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
-        } else if (!hasLegalMove() && isGeneralSafe(redTurn)) {
-            status = redTurn ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
-        } else {
-            status = isGeneralSafe(redTurn) ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
-        }
+        status = calculateStatus();
+        changes.firePropertyChange("turn", previousTurn, Boolean.valueOf(redTurn));
         changes.firePropertyChange("status", previousStatus, status);
     }
+
+    // 以下是给 AI 用的接口。复制一次棋盘，递归中反复试走、撤销。
+    private boolean searchOnly;
+
+    private Board(Board source) {
+        searchOnly = true;
+        recent.addAll(source.recent);
+        redTurn = source.redTurn;
+        status = source.status;
+        // 当前项目的棋子只保存不变的身份信息，所以逐行复制即可。
+        for (int r = 0; r < ROWS; r++) {
+            pieces[r] = source.pieces[r].clone();
+        }
+    }
+
+    public Board copyForSearch() {
+        return new Board(this);
+    }
+
+    public int previousOccurrences() {
+        return java.util.Collections.frequency(recent, getStatusString());
+    }
+
+    // 只在搜索根节点、试走前调用。比较己方上一步前后的格子，避免反复退回。
+    public boolean reversesPreviousMove(Move m) {
+        if (recent.size() < 3 || pieces[m.toRow()][m.toCol()] != null) return false;
+        List<String> before = recent.get(recent.size() - 3);
+        List<String> after = recent.get(recent.size() - 2);
+        String piece = pieces[m.fromRow()][m.fromCol()].getstatu();
+        return before.get(m.toRow() + 1).startsWith(piece, 2 * m.toCol())
+                && after.get(m.toRow() + 1).startsWith("NN", 2 * m.toCol())
+                && after.get(m.fromRow() + 1).startsWith(piece, 2 * m.fromCol())
+                && !before.get(m.fromRow() + 1).startsWith(piece, 2 * m.fromCol());
+    }
+
+    // 静态搜索只生成吃子，应将时则必须考虑全部合法走法。
+    public List<Move> legalMoves(boolean capturesOnly) {
+        List<Move> moves = new ArrayList<>();
+        if (!isPlaying()) return moves;
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                Piece piece = pieces[r][c];
+                if (piece == null || piece.isRed() != redTurn) continue;
+                for (int tr = 0; tr < ROWS; tr++) {
+                    for (int tc = 0; tc < COLS; tc++) {
+                        if (capturesOnly && pieces[tr][tc] == null) continue;
+                        if (moveIfLegal(piece, r, c, tr, tc, false)) {
+                            moves.add(new Move(r, c, tr, tc));
+                        }
+                    }
+                }
+            }
+        }
+        return moves;
+    }
+
+    public record Undo(Move move, Piece capturedPiece, GameStatus previousStatus) {}
+
+    // 只传入 getLegalDestinations 列出的合法走法。
+    public Undo makeMove(Move m) {
+        if (!searchOnly) throw new IllegalStateException("只能在搜索副本上试走");
+        Undo undo = new Undo(m, pieces[m.toRow()][m.toCol()], status);
+        pieces[m.toRow()][m.toCol()] = pieces[m.fromRow()][m.fromCol()];
+        pieces[m.fromRow()][m.fromCol()] = null;
+        redTurn = !redTurn;
+        status = calculateStatus();
+        return undo;
+    }
+
+    public void undoMove(Undo undo) {
+        if (!searchOnly) throw new IllegalStateException("只能在搜索副本上撤销");
+        Move m = undo.move();
+        pieces[m.fromRow()][m.fromCol()] = pieces[m.toRow()][m.toCol()];
+        pieces[m.toRow()][m.toCol()] = undo.capturedPiece();
+        redTurn = !redTurn;
+        status = undo.previousStatus();
+    }
+
     public  static List<String> readFile(String FILE_PATH) {
         List<String> lines = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH))) {

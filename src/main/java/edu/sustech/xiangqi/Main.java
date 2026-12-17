@@ -1,5 +1,4 @@
 package edu.sustech.xiangqi;
-import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.ChessFrame;
 import edu.sustech.xiangqi.view.LoadFileFrame;
@@ -121,8 +120,6 @@ public class Main {
                         }
 
                         ChessFrame frame = new ChessFrame(board);
-                        ChessController controller = new ChessController(board, frame.getBoardPanel());
-                        frame.getBoardPanel().addMouseListener(controller);
                         frame.setVisible(true);
                         loginFrame.dispose();
                         beginFrame.dispose();
@@ -150,8 +147,6 @@ public class Main {
                     User user = new User("visitor" , "");
                     Board board = new Board(user);
                     ChessFrame frame = new ChessFrame(board);
-                    ChessController controller = new ChessController(board, frame.getBoardPanel());
-                    frame.getBoardPanel().addMouseListener(controller);
                     frame.setVisible(true);
                     visitorloginFrame.dispose();
                     beginFrame.dispose();

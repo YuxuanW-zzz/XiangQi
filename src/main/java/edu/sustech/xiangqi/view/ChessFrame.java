@@ -1,6 +1,7 @@
 package edu.sustech.xiangqi.view;
 
 import edu.sustech.xiangqi.controller.ChessController;
+import edu.sustech.xiangqi.ai.Difficulty;
 import edu.sustech.xiangqi.model.Board;
 import javax.swing.*;
 import java.awt.*;
@@ -18,6 +19,21 @@ public final class ChessFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         boardPanel = new BoardPanel(board);
         boardPanel.setLayout(null);
+        ChessController controller = new ChessController(board, boardPanel);
+        boardPanel.addMouseListener(controller);
+
+        int side = boardPanel.getPreferredSize().width + 10;
+        JLabel modeLabel = new JLabel("对战模式");
+        modeLabel.setBounds(side, 300, 180, 24);
+        boardPanel.add(modeLabel);
+        JComboBox<String> mode = new JComboBox<>(new String[]{
+                "本地双人", "人机对战 · 简单", "人机对战 · 普通", "人机对战 · 困难"
+        });
+        mode.setBounds(side, 326, 190, 32);
+        boardPanel.add(mode);
+        JLabel sideLabel = new JLabel();
+        sideLabel.setBounds(side, 362, 240, 24);
+        boardPanel.add(sideLabel);
 
         JButton admitDefeatButton = new JButton("admit defeat");
         JButton drawButton = new JButton("draw");
@@ -26,18 +42,20 @@ public final class ChessFrame extends JFrame {
         restartButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
-                Board newBoard = new Board(board.user);
-                ChessFrame newFrame = new ChessFrame(newBoard);
-                ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
-                newFrame.getBoardPanel().addMouseListener(controller);
-                newFrame.setVisible(true);
-                this.dispose();
+                board.reset();
             }
         });
         boardPanel.add(restartButton);
 
         drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
         drawButton.addActionListener(e -> {
+            if (mode.getSelectedIndex() != 0) {
+                if (JOptionPane.showConfirmDialog(this, "确认以和棋结束本局？", "和棋",
+                        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                    board.setStatus(Board.GameStatus.DRAW);
+                }
+                return;
+            }
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to offer a draw?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
                 int response = JOptionPane.showConfirmDialog(this, "Does the opponent accept the draw?", "Draw Offer", JOptionPane.YES_NO_OPTION);
@@ -53,7 +71,7 @@ public final class ChessFrame extends JFrame {
         admitDefeatButton.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
-                if (board.getStatus() == Board.GameStatus.IN_PROGRESS || board.getStatus() == Board.GameStatus.CHECK) {
+                if (board.isPlaying()) {
                     if (boardPanel.getBoard().isRedTurn()) {
                         JOptionPane.showMessageDialog(this, "Black wins!");
                         boardPanel.getBoard().setStatus(Board.GameStatus.BLACK_WINS);
@@ -70,11 +88,10 @@ public final class ChessFrame extends JFrame {
         JButton takeBackButton = new JButton("take back a move");
         takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 200, 150, 30);
         takeBackButton.addActionListener(e -> {
-            if(!board.back()){
+            if (!controller.takeBack()) {
                 JOptionPane.showMessageDialog(this, "This is the initial state!");
             }
             boardPanel.repaint();
-            //
         });
         boardPanel.add(takeBackButton); 
 
@@ -111,31 +128,45 @@ public final class ChessFrame extends JFrame {
         lastMoveLabel.setBounds(boardPanel.getPreferredSize().width + 10, 70, 300, 30);
         boardPanel.add(lastMoveLabel);
 
-        JLabel turnLabel = new JLabel(turnText(board));
+        JLabel turnLabel = new JLabel();
         JLabel userLabel = new JLabel("User: " + board.user.getUsername());
         userLabel.setBounds(boardPanel.getPreferredSize().width + 10, 0, 200, 30);
         boardPanel.add(userLabel);
         turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 40, 200, 30);
         boardPanel.add(turnLabel);
+        Runnable refreshTurn = () -> {
+            boolean computer = controller.computerTurn();
+            turnLabel.setText(computer ? "黑方回合 · 电脑思考中…" : turnText(board));
+            admitDefeatButton.setEnabled(board.isPlaying() && !computer);
+            drawButton.setEnabled(board.isPlaying() && !computer);
+        };
+        mode.addActionListener(event -> {
+            Difficulty difficulty = switch (mode.getSelectedIndex()) {
+                case 1 -> Difficulty.EASY;
+                case 2 -> Difficulty.NORMAL;
+                case 3 -> Difficulty.HARD;
+                default -> null;
+            };
+            controller.setDifficulty(difficulty);
+            sideLabel.setText(difficulty == null ? "" : "你执红方，电脑执黑方");
+            refreshTurn.run();
+        });
+        refreshTurn.run();
         board.addStatusListener(event -> {
+            refreshTurn.run();
             boardPanel.repaint();
             statuslabel.setText(statusText(board));
-            if (board.getStatus() == Board.GameStatus.RED_WINS || board.getStatus() == Board.GameStatus.BLACK_WINS || board.getStatus() == Board.GameStatus.RED_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_CHECKMATE || board.getStatus() == Board.GameStatus.RED_WINS_STALEMATE || board.getStatus() == Board.GameStatus.BLACK_WINS_STALEMATE || board.getStatus() == Board.GameStatus.DRAW) {
+            if (!board.isPlaying()) {
                 int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
-                    Board newBoard = new Board(board.user);
-                    ChessFrame newFrame = new ChessFrame(newBoard);
-                    ChessController controller = new ChessController(newBoard, newFrame.getBoardPanel());
-                    newFrame.getBoardPanel().addMouseListener(controller);
-                    newFrame.setVisible(true);
-                    this.dispose();
+                    board.reset();
                 }
             }
         });
-        
+
         board.addTurnListener(event -> {
             boardPanel.repaint();
-            turnLabel.setText(turnText(board));
+            refreshTurn.run();
             lastMoveLabel.setText("Last Move: " + board.getLastMove());
         });
         
@@ -185,6 +216,7 @@ public final class ChessFrame extends JFrame {
     }
 
     private static String turnText(Board board) {
+        if (!board.isPlaying()) return "对局结束";
         return board.isRedTurn() ? "红方回合" : "黑方回合";
     }   
 
