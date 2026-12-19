@@ -2,6 +2,7 @@ package edu.sustech.xiangqi;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.ChessFrame;
 import edu.sustech.xiangqi.view.LoadFileFrame;
+import edu.sustech.xiangqi.sound.*;
 
 import javax.swing.*;
 import java.io.BufferedWriter;
@@ -12,6 +13,13 @@ import java.io.IOException;
 // 程序入口
 public class Main {
     public static void main(String[] args) {
+        final SoundManager soundmanager = SoundManager.getInstance();
+        soundmanager.loadSound("st-ed", "asset/xq-sounds/gong-game-start-end.wav");
+        soundmanager.loadSound("move", "asset/xq-sounds/move.wav");
+        soundmanager.loadSound("capture", "asset/xq-sounds/capture.wav");
+        soundmanager.loadSound("select", "asset/select.WAV");
+        soundmanager.loadBGM("asset\\bgm.wav");
+        soundmanager.playBGM();
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {

@@ -5,7 +5,12 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 public class SoundManager {
-
+    public static final SoundManager INSTANCE = new SoundManager();
+    private SoundManager(){
+    }
+    public static SoundManager getInstance() {
+        return INSTANCE;
+    }
     // 使用 Map 存储所有加载好的音效，Key 是名称，Value 是 Clip 对象
     private final Map<String, Clip> soundClips = new HashMap<>();
     
@@ -18,6 +23,9 @@ public class SoundManager {
      * @param filePath 文件路径
      */
     public void loadSound(String name, String filePath) {
+        if (soundClips.containsKey(name)) {
+        return; // 已经加载过
+        }
         try {
             File file = new File(filePath);
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
@@ -88,7 +96,6 @@ public class SoundManager {
             
             bgmClip = (Clip) AudioSystem.getLine(info);
             bgmClip.open(audioStream);
-            System.out.println("背景音乐已加载");
         } catch (Exception e) {
             e.printStackTrace();
         }
