@@ -60,14 +60,14 @@ public final class ChessFrame extends JFrame {
         sideLabel.setBounds(side, 370, SIDEBAR_WIDTH, 22);
         boardPanel.add(sideLabel);
 
-        JButton admitDefeatButton = new StyledButton("admit defeat");
-        JButton drawButton = new StyledButton("draw");
-        JButton restartButton = new StyledButton("restart");
+        JButton admitDefeatButton = new StyledButton("认输");
+        JButton drawButton = new StyledButton("和棋");
+        JButton restartButton = new StyledButton("重新开始");
         // 统一侧边栏按钮的 x 坐标、宽度和纵向间距
         restartButton.setBounds(side, 260, SIDEBAR_WIDTH, 32);
         restartButton.addActionListener(e -> {
             soundmanager.playSound("select");
-            int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
+            int result = JOptionPane.showConfirmDialog(this, "确定要重新开始对局吗？", "确认", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
                 board.reset();
             }
@@ -84,28 +84,28 @@ public final class ChessFrame extends JFrame {
                 }
                 return;
             }
-            int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to offer a draw?", "Confirm", JOptionPane.YES_NO_OPTION);
+            int result = JOptionPane.showConfirmDialog(this, "确定要求和棋吗？", "确认", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
-                int response = JOptionPane.showConfirmDialog(this, "Does the opponent accept the draw?", "Draw Offer", JOptionPane.YES_NO_OPTION);
+                int response = JOptionPane.showConfirmDialog(this, "对方接受和棋吗？", "和棋", JOptionPane.YES_NO_OPTION);
                 if (response == JOptionPane.YES_OPTION) {
-                    JOptionPane.showMessageDialog(this, "The game is a draw!");
+                    JOptionPane.showMessageDialog(this, "对局和棋！");
                     boardPanel.getBoard().setStatus(Board.GameStatus.DRAW);
                 } else {
-                    JOptionPane.showMessageDialog(this, "The opponent rejected the draw offer.");
+                    JOptionPane.showMessageDialog(this, "对方拒绝了求和。");
                 }
             }
         });
         admitDefeatButton.setBounds(side, 180, SIDEBAR_WIDTH, 32);
         admitDefeatButton.addActionListener(e -> {
             soundmanager.playSound("select");
-            int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
+            int result = JOptionPane.showConfirmDialog(this, "确定要认输吗？", "确认", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
                 if (board.isPlaying()) {
                     if (boardPanel.getBoard().isRedTurn()) {
-                        JOptionPane.showMessageDialog(this, "Black wins!");
+                        JOptionPane.showMessageDialog(this, "黑方获胜！");
                         boardPanel.getBoard().setStatus(Board.GameStatus.BLACK_WINS);
                     } else {
-                        JOptionPane.showMessageDialog(this, "Red wins!");
+                        JOptionPane.showMessageDialog(this, "红方获胜！");
                         boardPanel.getBoard().setStatus(Board.GameStatus.RED_WINS);
                     }
                 }
@@ -114,22 +114,22 @@ public final class ChessFrame extends JFrame {
         boardPanel.add(admitDefeatButton);
         boardPanel.add(drawButton);
 
-        JButton takeBackButton = new StyledButton("take back a move");
+        JButton takeBackButton = new StyledButton("悔棋");
         takeBackButton.setBounds(side, 220, SIDEBAR_WIDTH, 32);
         takeBackButton.addActionListener(e -> {
             soundmanager.playSound("select");
             if (!controller.takeBack()) {
-                JOptionPane.showMessageDialog(this, "This is the initial state!");
+                JOptionPane.showMessageDialog(this, "已经是初始局面，无法悔棋！");
             }
             boardPanel.repaint();
         });
         boardPanel.add(takeBackButton); 
 
         JMenuBar menuBar = new JMenuBar();
-        JMenu fileMenu = new JMenu("settings");
-        JMenuItem saveItem = new JMenuItem("save");
-        JMenuItem loadItem = new JMenuItem("load");
-        JMenuItem exitItem = new JMenuItem("save and exit");
+        JMenu fileMenu = new JMenu("设置");
+        JMenuItem saveItem = new JMenuItem("保存");
+        JMenuItem loadItem = new JMenuItem("读取存档");
+        JMenuItem exitItem = new JMenuItem("保存并退出");
         for (JMenuItem item : new JMenuItem[]{fileMenu, saveItem, loadItem, exitItem}) {
             Font font = item.getFont();
             item.setFont(font.deriveFont(font.getSize2D() + 2f));
@@ -163,14 +163,14 @@ public final class ChessFrame extends JFrame {
         styleSidebarLabel(statuslabel, false);
         statuslabel.setForeground(SIDEBAR_STATUS);
 
-        JLabel lastMoveLabel = new JLabel("Last Move: " + board.getLastMove());
+        JLabel lastMoveLabel = new JLabel("上一步： " + board.getLastMove());
         // 统一标签样式和列宽
         styleSidebarLabel(lastMoveLabel, false);
         lastMoveLabel.setBounds(side, 100, SIDEBAR_WIDTH, 24);
         boardPanel.add(lastMoveLabel);
 
         JLabel turnLabel = new JLabel();
-        JLabel userLabel = new JLabel("User: " + board.user.getUsername());
+        JLabel userLabel = new JLabel("用户名：" + board.user.getUsername());
         // 统一顶部标签样式和列宽，避免与状态标签重叠
         styleSidebarLabel(userLabel, false);
         userLabel.setBounds(side, 10, SIDEBAR_WIDTH, 24);
@@ -201,7 +201,7 @@ public final class ChessFrame extends JFrame {
             boardPanel.repaint();
             statuslabel.setText(statusText(board));
             if (!board.isPlaying()) {
-                int result = JOptionPane.showConfirmDialog(this, statusText(board) + " Do you want to start a new game?", "Game Over", JOptionPane.YES_NO_OPTION);
+                int result = JOptionPane.showConfirmDialog(this, statusText(board) + " 是否开始新对局？", "对局结束", JOptionPane.YES_NO_OPTION);
                 if (result == JOptionPane.YES_OPTION) {
                     board.reset();
                 }
@@ -242,7 +242,7 @@ public final class ChessFrame extends JFrame {
     }
 
     private boolean saveGame(Board board) {
-        if (board.user.getUsername().equals("visitor")) {
+        if (board.user.getUsername().equals("游客")) {
             JOptionPane.showMessageDialog(this, "抱歉，游客登录模式下无法保存。");
             return false;
         }

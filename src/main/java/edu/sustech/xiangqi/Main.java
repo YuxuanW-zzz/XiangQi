@@ -70,7 +70,7 @@ public class Main {
                 JFrame registerFrame = new JFrame("注册");
                 BackgroundPanel registerPanel = new BackgroundPanel(BACKGROUND);
                 registerFrame.setContentPane(registerPanel);
-                JFrame visitorloginFrame = new JFrame("游客登陆");
+                JFrame visitorloginFrame = new JFrame("游客登录");
                 BackgroundPanel visitorloginPanel = new BackgroundPanel(BACKGROUND);
                 visitorloginFrame.setContentPane(visitorloginPanel);
                 beginFrame.setSize(800, 600);
@@ -87,12 +87,12 @@ public class Main {
                 visitorloginFrame.setLayout(null);
 
                 // 创建按钮
-                JButton login = new StyledButton("Login");
-                JButton register = new StyledButton("Register");
-                JButton visitorlogin = new StyledButton("Visitor Login");
-                JButton confirmLogin = new StyledButton("Confirm");
-                JButton confirmRegister = new StyledButton("Confirm");
-                JButton confirmVisitor = new StyledButton("Confirm");
+                JButton login = new StyledButton("登录");
+                JButton register = new StyledButton("注册");
+                JButton visitorlogin = new StyledButton("游客登录");
+                JButton confirmLogin = new StyledButton("确认");
+                JButton confirmRegister = new StyledButton("确认");
+                JButton confirmVisitor = new StyledButton("确认");
                 confirmLogin.setBounds(350, 300, 100, 30);
                 confirmRegister.setBounds(350, 300, 100, 30);
                 confirmVisitor.setBounds(350 ,300 ,100 , 30);
@@ -164,7 +164,7 @@ public class Main {
                             return;
                         }
                         
-                        String[] options = {"Load Existing Game", "Start New Game"};
+                        String[] options = {"读取存档", "开始新游戏"};
 
                         int choice = JOptionPane.showOptionDialog(loginFrame, "请选择游戏方式", "登录成功", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
                         
@@ -213,7 +213,7 @@ public class Main {
                 });
                 confirmVisitor.addActionListener(e -> {
                     soundmanager.playSound("select");
-                    User user = new User("visitor" , "");
+                    User user = new User("游客" , "");
                     Board board = new Board(user);
                     ChessFrame frame = new ChessFrame(board);
                     frame.setVisible(true);
