@@ -124,4 +124,36 @@ public class SoundManager {
         if (bgmClip != null) bgmClip.close();
         System.out.println("所有音效资源已释放");
     }
+    private float bgmVolume = 0.5f;   // 默认 50%
+
+    /** volume: 0.0f ~ 1.0f */
+    //dB = 20 * log10(线性音量)
+    public void setBGMVolume(float volume) {
+        bgmVolume = Math.max(0f, Math.min(1f, volume));
+
+        if (bgmClip == null) {
+            return; // 还没加载，先记住值，等 loadBGM 后应用
+        }
+
+        try {
+            Control control = bgmClip.getControl(FloatControl.Type.MASTER_GAIN);
+            if (!(control instanceof FloatControl)) {
+                return; // 当前音频设备不支持音量控制
+            }
+            FloatControl gain = (FloatControl) control;
+
+            float dB;
+            if (bgmVolume <= 0f) {
+                dB = gain.getMinimum();   // 0% 不能用 log10(0)
+            } else {
+                dB = (float) (20 * Math.log10(bgmVolume));
+            }
+
+            dB = Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB));
+            gain.setValue(dB);
+        } catch (IllegalArgumentException e) {
+            // 没有 MASTER_GAIN 控制时忽略
+            System.err.println("BGM 不支持音量控制: " + e.getMessage());
+        }
+    }
 }
