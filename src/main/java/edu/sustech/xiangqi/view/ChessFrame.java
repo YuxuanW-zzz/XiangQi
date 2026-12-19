@@ -3,6 +3,9 @@ package edu.sustech.xiangqi.view;
 import edu.sustech.xiangqi.controller.ChessController;
 import edu.sustech.xiangqi.ai.Difficulty;
 import edu.sustech.xiangqi.model.Board;
+import edu.sustech.xiangqi.sound.SoundManager;
+import edu.sustech.xiangqi.sound.*;
+
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
@@ -11,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 public final class ChessFrame extends JFrame {
+    private final SoundManager soundmanager = SoundManager.getInstance();
     private static final long serialVersionUID = 1L;
 
     private final BoardPanel boardPanel;
@@ -35,11 +39,12 @@ public final class ChessFrame extends JFrame {
         sideLabel.setBounds(side, 362, 240, 24);
         boardPanel.add(sideLabel);
 
-        JButton admitDefeatButton = new JButton("admit defeat");
-        JButton drawButton = new JButton("draw");
-        JButton restartButton = new JButton("restart");
+        JButton admitDefeatButton = new StyledButton("admit defeat");
+        JButton drawButton = new StyledButton("draw");
+        JButton restartButton = new StyledButton("restart");
         restartButton.setBounds(boardPanel.getPreferredSize().width + 10, 250, 150, 30);
         restartButton.addActionListener(e -> {
+            soundmanager.playSound("select");
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
                 board.reset();
@@ -49,6 +54,7 @@ public final class ChessFrame extends JFrame {
 
         drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
         drawButton.addActionListener(e -> {
+            soundmanager.playSound("select");
             if (mode.getSelectedIndex() != 0) {
                 if (JOptionPane.showConfirmDialog(this, "确认以和棋结束本局？", "和棋",
                         JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
@@ -69,6 +75,7 @@ public final class ChessFrame extends JFrame {
         });
         admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
         admitDefeatButton.addActionListener(e -> {
+            soundmanager.playSound("select");
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
                 if (board.isPlaying()) {
@@ -85,9 +92,10 @@ public final class ChessFrame extends JFrame {
         boardPanel.add(admitDefeatButton);
         boardPanel.add(drawButton);
 
-        JButton takeBackButton = new JButton("take back a move");
+        JButton takeBackButton = new StyledButton("take back a move");
         takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 200, 150, 30);
         takeBackButton.addActionListener(e -> {
+            soundmanager.playSound("select");
             if (!controller.takeBack()) {
                 JOptionPane.showMessageDialog(this, "This is the initial state!");
             }
@@ -109,13 +117,18 @@ public final class ChessFrame extends JFrame {
         fileMenu.add(exitItem);
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
-        saveItem.addActionListener(e -> saveGame(board));
+        saveItem.addActionListener(e ->{
+            soundmanager.playSound("select");
+            saveGame(board);
+        } );
         exitItem.addActionListener(e -> {
+            soundmanager.playSound("select");
             if (saveGame(board)) {
                 System.exit(0);
             }
         });
         loadItem.addActionListener(e -> {
+            soundmanager.playSound("select");
             String path = LoadFileFrame.showOpenDialog(board.user.getUsername());
             if (path != null) {
                 boolean loaded = board.loadGame(Path.of(path));
@@ -169,6 +182,18 @@ public final class ChessFrame extends JFrame {
             refreshTurn.run();
             lastMoveLabel.setText("Last Move: " + board.getLastMove());
         });
+
+        JLabel volumeLabel = new JLabel("音量");
+        volumeLabel.setBounds(side, 395, 150, 20);
+        boardPanel.add(volumeLabel);
+        //新增音量滑块
+        soundmanager.setBGMVolume(0.3f);
+        JSlider volumeSlider = new JSlider(0, 100, 50);
+        volumeSlider.setBounds(side, 420, 150, 30);
+        volumeSlider.addChangeListener(e -> {
+            SoundManager.getInstance().setBGMVolume(volumeSlider.getValue() / 100f);
+        });
+        boardPanel.add(volumeSlider);
         
         statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 20, 200, 30);
         boardPanel.add(statuslabel);
@@ -176,7 +201,8 @@ public final class ChessFrame extends JFrame {
         setSize(1000,1000);
         setResizable(false);
         setLocationRelativeTo(null);
-
+        
+        
     }
 
     private boolean saveGame(Board board) {

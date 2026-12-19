@@ -52,7 +52,6 @@ public final class Board {
         this.user = user;
         name = "temp";
         initializePieces(true);
-        soundmanager.setBGMVolume(0.3f);
         soundmanager.playSound("st-ed");
     }
     public Board(User user , String gamename) {
@@ -60,7 +59,6 @@ public final class Board {
         name = gamename;
         initializePieces(false);
         name = "temp";
-        soundmanager.setBGMVolume(0.3f);
         soundmanager.playSound("st-ed");
     }
     public void reset() {

@@ -2,6 +2,7 @@ package edu.sustech.xiangqi;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.ChessFrame;
 import edu.sustech.xiangqi.view.LoadFileFrame;
+import edu.sustech.xiangqi.view.StyledButton;
 import edu.sustech.xiangqi.sound.*;
 
 import javax.swing.*;
@@ -43,6 +44,11 @@ public class Main {
         }
     }
     public static void main(String[] args) {
+        try {
+            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         final SoundManager soundmanager = SoundManager.getInstance();
         soundmanager.loadSound("st-ed", "asset/xq-sounds/gong-game-start-end.wav");
         soundmanager.loadSound("move", "asset/xq-sounds/move.wav");
@@ -81,12 +87,12 @@ public class Main {
                 visitorloginFrame.setLayout(null);
 
                 // 创建按钮
-                JButton login = new JButton("Login");
-                JButton register = new JButton("Register");
-                JButton visitorlogin = new JButton("Visitor Login");
-                JButton confirmLogin = new JButton("Confirm");
-                JButton confirmRegister = new JButton("Confirm");
-                JButton confirmVisitor = new JButton("Confirm");
+                JButton login = new StyledButton("Login");
+                JButton register = new StyledButton("Register");
+                JButton visitorlogin = new StyledButton("Visitor Login");
+                JButton confirmLogin = new StyledButton("Confirm");
+                JButton confirmRegister = new StyledButton("Confirm");
+                JButton confirmVisitor = new StyledButton("Confirm");
                 confirmLogin.setBounds(350, 300, 100, 30);
                 confirmRegister.setBounds(350, 300, 100, 30);
                 confirmVisitor.setBounds(350 ,300 ,100 , 30);
@@ -137,11 +143,21 @@ public class Main {
                 registerPanel.add(passwordRegisterField);
                 registerPanel.add(confirmRegister);
 
-                login.addActionListener(e -> loginFrame.setVisible(true));
-                register.addActionListener(e -> registerFrame.setVisible(true));
-                visitorlogin.addActionListener(e -> visitorloginFrame.setVisible(true));
+                login.addActionListener(e ->{
+                    soundmanager.playSound("select");
+                    loginFrame.setVisible(true);
+                } );
+                register.addActionListener(e ->{
+                    soundmanager.playSound("select");
+                    registerFrame.setVisible(true);
+                } );
+                visitorlogin.addActionListener(e ->{
+                    soundmanager.playSound("select");
+                    visitorloginFrame.setVisible(true);
+                } );
                 confirmLogin.addActionListener(e -> {
                     try {
+                        soundmanager.playSound("select");
                         User user = new User(usernameLoginField.getText() , passwordLoginField.getText());
                         if (!user.checkLogin(user.getUsername() , user.getPassword())) {
                             JOptionPane.showMessageDialog(loginFrame, "用户名或密码错误，请先注册或重新输入");
@@ -179,6 +195,7 @@ public class Main {
                     }
                 });
                 confirmRegister.addActionListener(e -> {
+                    soundmanager.playSound("select");
                     User newuser = new User(usernameRegisterField.getText() , passwordRegisterField.getText());
                     try (BufferedWriter writer = new BufferedWriter(new FileWriter("user.txt", true))) {
                         if(newuser.checkexist()){
@@ -195,6 +212,7 @@ public class Main {
                     }
                 });
                 confirmVisitor.addActionListener(e -> {
+                    soundmanager.playSound("select");
                     User user = new User("visitor" , "");
                     Board board = new Board(user);
                     ChessFrame frame = new ChessFrame(board);
