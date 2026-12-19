@@ -18,6 +18,20 @@ public final class ChessFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
     private final BoardPanel boardPanel;
+
+    // 侧边栏统一配色和字体
+    private static final Color SIDEBAR_TEXT = new Color(70, 45, 20); // 深棕色
+    private static final Color SIDEBAR_STATUS = new Color(150, 40, 40); // 状态提示红色
+    private static final Font SIDEBAR_FONT = new Font("Microsoft YaHei", Font.PLAIN, 15);
+    private static final Font SIDEBAR_TITLE_FONT = new Font("Microsoft YaHei", Font.BOLD, 16);
+    private static final int SIDEBAR_WIDTH = 240; // 侧边栏统一宽度
+
+    // 统一设置侧边栏标签的字体和颜色
+    private static void styleSidebarLabel(JLabel label, boolean title) {
+        label.setFont(title ? SIDEBAR_TITLE_FONT : SIDEBAR_FONT);
+        label.setForeground(SIDEBAR_TEXT);
+    }
+
     public ChessFrame(Board board) {
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -28,21 +42,29 @@ public final class ChessFrame extends JFrame {
 
         int side = boardPanel.getPreferredSize().width + 10;
         JLabel modeLabel = new JLabel("对战模式");
-        modeLabel.setBounds(side, 300, 180, 24);
+        // 统一标题标签样式
+        styleSidebarLabel(modeLabel, true);
+        modeLabel.setBounds(side, 305, SIDEBAR_WIDTH, 22);
         boardPanel.add(modeLabel);
         JComboBox<String> mode = new JComboBox<>(new String[]{
                 "本地双人", "人机对战 · 简单", "人机对战 · 普通", "人机对战 · 困难"
         });
-        mode.setBounds(side, 326, 190, 32);
+        // 统一下拉框字体和文字颜色
+        mode.setFont(SIDEBAR_FONT);
+        mode.setForeground(SIDEBAR_TEXT);
+        mode.setBounds(side, 330, SIDEBAR_WIDTH, 32);
         boardPanel.add(mode);
         JLabel sideLabel = new JLabel();
-        sideLabel.setBounds(side, 362, 240, 24);
+        // 统一标签样式
+        styleSidebarLabel(sideLabel, false);
+        sideLabel.setBounds(side, 370, SIDEBAR_WIDTH, 22);
         boardPanel.add(sideLabel);
 
         JButton admitDefeatButton = new StyledButton("admit defeat");
         JButton drawButton = new StyledButton("draw");
         JButton restartButton = new StyledButton("restart");
-        restartButton.setBounds(boardPanel.getPreferredSize().width + 10, 250, 150, 30);
+        // 统一侧边栏按钮的 x 坐标、宽度和纵向间距
+        restartButton.setBounds(side, 260, SIDEBAR_WIDTH, 32);
         restartButton.addActionListener(e -> {
             soundmanager.playSound("select");
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to restart the game?", "Confirm", JOptionPane.YES_NO_OPTION);
@@ -52,7 +74,7 @@ public final class ChessFrame extends JFrame {
         });
         boardPanel.add(restartButton);
 
-        drawButton.setBounds(boardPanel.getPreferredSize().width + 10, 100, 150, 30);
+        drawButton.setBounds(side, 140, SIDEBAR_WIDTH, 32);
         drawButton.addActionListener(e -> {
             soundmanager.playSound("select");
             if (mode.getSelectedIndex() != 0) {
@@ -73,7 +95,7 @@ public final class ChessFrame extends JFrame {
                 }
             }
         });
-        admitDefeatButton.setBounds(boardPanel.getPreferredSize().width + 10, 150, 150, 30);
+        admitDefeatButton.setBounds(side, 180, SIDEBAR_WIDTH, 32);
         admitDefeatButton.addActionListener(e -> {
             soundmanager.playSound("select");
             int result = JOptionPane.showConfirmDialog(this, "Are you sure you want to admit defeat?", "Confirm", JOptionPane.YES_NO_OPTION);
@@ -93,7 +115,7 @@ public final class ChessFrame extends JFrame {
         boardPanel.add(drawButton);
 
         JButton takeBackButton = new StyledButton("take back a move");
-        takeBackButton.setBounds(boardPanel.getPreferredSize().width + 10, 200, 150, 30);
+        takeBackButton.setBounds(side, 220, SIDEBAR_WIDTH, 32);
         takeBackButton.addActionListener(e -> {
             soundmanager.playSound("select");
             if (!controller.takeBack()) {
@@ -137,15 +159,24 @@ public final class ChessFrame extends JFrame {
         });
 
         JLabel statuslabel = new JLabel(statusText(board));
+        // 状态标签统一字体，并用红色突出显示
+        styleSidebarLabel(statuslabel, false);
+        statuslabel.setForeground(SIDEBAR_STATUS);
+
         JLabel lastMoveLabel = new JLabel("Last Move: " + board.getLastMove());
-        lastMoveLabel.setBounds(boardPanel.getPreferredSize().width + 10, 70, 300, 30);
+        // 统一标签样式和列宽
+        styleSidebarLabel(lastMoveLabel, false);
+        lastMoveLabel.setBounds(side, 100, SIDEBAR_WIDTH, 24);
         boardPanel.add(lastMoveLabel);
 
         JLabel turnLabel = new JLabel();
         JLabel userLabel = new JLabel("User: " + board.user.getUsername());
-        userLabel.setBounds(boardPanel.getPreferredSize().width + 10, 0, 200, 30);
+        // 统一顶部标签样式和列宽，避免与状态标签重叠
+        styleSidebarLabel(userLabel, false);
+        userLabel.setBounds(side, 10, SIDEBAR_WIDTH, 24);
         boardPanel.add(userLabel);
-        turnLabel.setBounds(boardPanel.getPreferredSize().width + 10, 40, 200, 30);
+        styleSidebarLabel(turnLabel, false);
+        turnLabel.setBounds(side, 70, SIDEBAR_WIDTH, 24);
         boardPanel.add(turnLabel);
         Runnable refreshTurn = () -> {
             boolean computer = controller.computerTurn();
@@ -184,18 +215,23 @@ public final class ChessFrame extends JFrame {
         });
 
         JLabel volumeLabel = new JLabel("音量");
-        volumeLabel.setBounds(side, 395, 150, 20);
+        // 统一音量标签样式和列宽
+        styleSidebarLabel(volumeLabel, true);
+        volumeLabel.setBounds(side, 405, SIDEBAR_WIDTH, 22);
         boardPanel.add(volumeLabel);
         //新增音量滑块
         soundmanager.setBGMVolume(0.3f);
         JSlider volumeSlider = new JSlider(0, 100, 50);
-        volumeSlider.setBounds(side, 420, 150, 30);
+        // 滑块统一宽度，背景透明以融入侧边栏
+        volumeSlider.setBounds(side, 430, SIDEBAR_WIDTH, 30);
+        volumeSlider.setOpaque(false);
         volumeSlider.addChangeListener(e -> {
             SoundManager.getInstance().setBGMVolume(volumeSlider.getValue() / 100f);
         });
         boardPanel.add(volumeSlider);
         
-        statuslabel.setBounds(boardPanel.getPreferredSize().width + 10, 20, 200, 30);
+        // 状态标签放在用户信息下方，统一列宽
+        statuslabel.setBounds(side, 40, SIDEBAR_WIDTH, 24);
         boardPanel.add(statuslabel);
         setContentPane(boardPanel);
         setSize(1000,1000);
