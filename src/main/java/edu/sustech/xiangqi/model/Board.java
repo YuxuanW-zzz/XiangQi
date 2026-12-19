@@ -28,7 +28,7 @@ public final class Board {
 
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
-    private boolean redTurn = true;
+    private boolean isRedToMove = true; // true 轮到红方走，false 轮到黑方走
     // 只记真实对局的最近 16 个局面，包含行棋方。试走不会追加历史。
     private static final int HISTORY_LIMIT = 16;
     private final List<List<String>> recent = new ArrayList<>();
@@ -63,12 +63,12 @@ public final class Board {
                 pieces[row][col] = null;
             }
         }
-        redTurn = true;
+        isRedToMove = true;
         initializePieces(true);
     }
 
     public boolean isRedTurn() {
-        return redTurn;
+        return isRedToMove;
     }
 
     public boolean isPlaying() {
@@ -128,7 +128,7 @@ public final class Board {
             pieces[3][4] = new BingPiece(false);
             pieces[3][6] = new BingPiece(false);
             pieces[3][8] = new BingPiece(false);
-            redTurn = true;
+            isRedToMove = true;
             lastMove = "暂无";
             savePosition(false);
             notifyPositionChanged(null);
@@ -192,7 +192,7 @@ public final class Board {
 
     private void restorePosition(List<String> history, String moveText) {
         int start = history.size() - POSITION_LINES;
-        redTurn = history.get(start).equals("1");
+        isRedToMove = history.get(start).equals("1");
         for (int row = 0; row < ROWS; row++) {
             pieces[row] = translate(history.get(start + 1 + row));
         }
@@ -207,7 +207,7 @@ public final class Board {
 
     public List<String> getStatusString() {
         List<String> out = new ArrayList<>(POSITION_LINES);
-        out.add(redTurn ? "1" : "0");
+        out.add(isRedToMove ? "1" : "0");
         for (Piece[] row : pieces) {
             StringBuilder line = new StringBuilder(2 * COLS);
             for (Piece piece : row) {
@@ -231,7 +231,7 @@ public final class Board {
 
     public boolean canSelect(int row, int col) {
         Piece piece = getPieceAt(row, col);
-        return isPlaying() && piece != null && piece.isRed() == redTurn;
+        return isPlaying() && piece != null && piece.isRed() == isRedToMove;
     }
 
     public List<Position> getLegalDestinations(int fromRow, int fromCol) {
@@ -272,8 +272,8 @@ public final class Board {
             lastMove += " (吃子)";
         }
 
-        boolean previousTurn = redTurn;
-        redTurn = !redTurn;
+        boolean previousTurn = isRedToMove;
+        isRedToMove = !isRedToMove;
         savePosition(true);
         notifyPositionChanged(previousTurn);
         return true;
@@ -292,7 +292,7 @@ public final class Board {
 
         pieces[fromRow][fromCol] = null;
         pieces[toRow][toCol] = piece;
-        boolean legal = isGeneralSafe(redTurn);
+        boolean legal = isGeneralSafe(isRedToMove);
         if (!legal || !commit) {
             pieces[fromRow][fromCol] = piece;
             pieces[toRow][toCol] = target;
@@ -305,7 +305,7 @@ public final class Board {
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
                 Piece piece = pieces[row][col];
-                if (piece == null || piece.isRed() != redTurn) {
+                if (piece == null || piece.isRed() != isRedToMove) {
                     continue;
                 }
                 for (int toRow = 0; toRow < ROWS; toRow++) {
@@ -389,16 +389,16 @@ public final class Board {
 
     // 真实落子和试走都用同一套判定。只在真实对局中发出事件。
     private GameStatus calculateStatus() {
-        boolean safe = isGeneralSafe(redTurn);
+        boolean safe = isGeneralSafe(isRedToMove);
         if (hasLegalMove()) return safe ? GameStatus.IN_PROGRESS : GameStatus.CHECK;
-        if (!safe) return redTurn ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
-        return redTurn ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
+        if (!safe) return isRedToMove ? GameStatus.BLACK_WINS_CHECKMATE : GameStatus.RED_WINS_CHECKMATE;
+        return isRedToMove ? GameStatus.BLACK_WINS_STALEMATE : GameStatus.RED_WINS_STALEMATE;
     }
 
     private void notifyPositionChanged(Boolean previousTurn) {
         GameStatus previousStatus = status;
         status = calculateStatus();
-        changes.firePropertyChange("turn", previousTurn, Boolean.valueOf(redTurn));
+        changes.firePropertyChange("turn", previousTurn, Boolean.valueOf(isRedToMove));
         changes.firePropertyChange("status", previousStatus, status);
     }
 
@@ -408,7 +408,7 @@ public final class Board {
     private Board(Board source) {
         searchOnly = true;
         recent.addAll(source.recent);
-        redTurn = source.redTurn;
+        isRedToMove = source.isRedToMove;
         status = source.status;
         // 当前项目的棋子只保存不变的身份信息，所以逐行复制即可。
         for (int r = 0; r < ROWS; r++) {
@@ -443,7 +443,7 @@ public final class Board {
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
                 Piece piece = pieces[r][c];
-                if (piece == null || piece.isRed() != redTurn) continue;
+                if (piece == null || piece.isRed() != isRedToMove) continue;
                 for (int tr = 0; tr < ROWS; tr++) {
                     for (int tc = 0; tc < COLS; tc++) {
                         if (capturesOnly && pieces[tr][tc] == null) continue;
@@ -465,7 +465,7 @@ public final class Board {
         Undo undo = new Undo(m, pieces[m.toRow()][m.toCol()], status);
         pieces[m.toRow()][m.toCol()] = pieces[m.fromRow()][m.fromCol()];
         pieces[m.fromRow()][m.fromCol()] = null;
-        redTurn = !redTurn;
+        isRedToMove = !isRedToMove;
         status = calculateStatus();
         return undo;
     }
@@ -475,7 +475,7 @@ public final class Board {
         Move m = undo.move();
         pieces[m.fromRow()][m.fromCol()] = pieces[m.toRow()][m.toCol()];
         pieces[m.toRow()][m.toCol()] = undo.capturedPiece();
-        redTurn = !redTurn;
+        isRedToMove = !isRedToMove;
         status = undo.previousStatus();
     }
 
