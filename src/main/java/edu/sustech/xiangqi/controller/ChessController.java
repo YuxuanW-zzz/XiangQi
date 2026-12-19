@@ -4,7 +4,9 @@ import edu.sustech.xiangqi.ai.ChessAI;
 import edu.sustech.xiangqi.ai.Difficulty;
 import edu.sustech.xiangqi.ai.Move;
 import edu.sustech.xiangqi.model.Board;
+import edu.sustech.xiangqi.sound.SoundManager;
 import edu.sustech.xiangqi.view.BoardPanel;
+import edu.sustech.xiangqi.sound.*;
 
 import javax.swing.*;
 import java.awt.Point;
@@ -23,8 +25,10 @@ public final class ChessController extends MouseAdapter {
     private int selectedCol = -1;
     private Difficulty difficulty; // null 表示本地双人
     private SwingWorker<Move, Void> worker;
+    private SoundManager soundmanager = new SoundManager();
 
     public ChessController(Board board, BoardPanel boardPanel) {
+        soundmanager.loadSound("select", "asset/select.WAV");
         this.board = board;
         this.boardPanel = boardPanel;
         // 走棋、悔棋、读档或对局结束后，旧局面的落点提示失效。
@@ -119,6 +123,7 @@ public final class ChessController extends MouseAdapter {
         selectedRow = row;
         selectedCol = col;
         boardPanel.showSelection(row, col);
+        soundmanager.playSound("select");
     }
 
     private void clearSelection() {
