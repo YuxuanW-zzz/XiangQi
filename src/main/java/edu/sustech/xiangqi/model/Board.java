@@ -2,6 +2,7 @@ package edu.sustech.xiangqi.model;
 
 import edu.sustech.xiangqi.User;
 import edu.sustech.xiangqi.ai.Move;
+import edu.sustech.xiangqi.sound.*;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -19,6 +20,7 @@ import java.util.List;
 
 public final class Board {
     // 定义棋盘大小
+    private SoundManager soundmanager = new SoundManager();
     public User user;
     public String name;
     public static final int ROWS = 10;
@@ -47,15 +49,23 @@ public final class Board {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
     public Board(User user){
+        soundmanager.loadSound("st-ed", "asset/xq-sounds/gong-game-start-end.wav");
+        soundmanager.loadSound("move", "asset/xq-sounds/move.wav");
+        soundmanager.loadSound("capture", "asset/xq-sounds/capture.wav");
         this.user = user;
         name = "temp";
         initializePieces(true);
+        soundmanager.playSound("st-ed");
     }
     public Board(User user , String gamename) {
+        soundmanager.loadSound("st-ed", "asset/xq-sounds/gong-game-start-end.wav");
+        soundmanager.loadSound("move", "asset/xq-sounds/move.wav");
+        soundmanager.loadSound("capture", "asset/xq-sounds/capture.wav");
         this.user = user;
         name = gamename;
         initializePieces(false);
         name = "temp";
+        soundmanager.playSound("st-ed");
     }
     public void reset() {
         for (int row = 0; row < ROWS; row++) {
@@ -270,6 +280,9 @@ public final class Board {
 
         if (target != null) {
             lastMove += " (吃子)";
+            soundmanager.playSound("capture");
+        }else{
+            soundmanager.playSound("move");
         }
 
         boolean previousTurn = redTurn;

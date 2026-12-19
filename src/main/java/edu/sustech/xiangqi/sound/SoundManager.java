@@ -1,0 +1,118 @@
+package edu.sustech.xiangqi.sound;
+import javax.sound.sampled.*;
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+public class SoundManager {
+
+    // 使用 Map 存储所有加载好的音效，Key 是名称，Value 是 Clip 对象
+    private final Map<String, Clip> soundClips = new HashMap<>();
+    
+    // 单独存储背景音乐，因为 BGM 通常需要独立控制（如淡入淡出）
+    private Clip bgmClip;
+
+    /**
+     * 1. 加载单个音效到内存中
+     * @param name 音效的唯一标识名 (如 "shoot", "jump")
+     * @param filePath 文件路径
+     */
+    public void loadSound(String name, String filePath) {
+        try {
+            File file = new File(filePath);
+            AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
+            
+            // 获取音频格式
+            AudioFormat format = audioStream.getFormat();
+            DataLine.Info info = new DataLine.Info(Clip.class, format);
+            
+            Clip clip = (Clip) AudioSystem.getLine(info);
+            clip.open(audioStream);
+            
+            // 存入 Map
+            soundClips.put(name, clip);
+            
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            System.err.println("加载音效失败 [" + name + "]: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 2. 播放指定名称的音效
+     * @param name 音效名称
+     */
+    public void playSound(String name) {
+        Clip clip = soundClips.get(name);
+        
+        if (clip != null) {
+            // 关键：每次播放前必须重置位置到开头，否则第二次播放没声音
+            clip.setFramePosition(0);
+            clip.start();
+        } else {
+            System.err.println("未找到音效: " + name);
+        }
+    }
+
+    /**
+     * 3. 循环播放指定音效 (适用于背景音或持续噪音)
+     */
+    public void loopSound(String name) {
+        Clip clip = soundClips.get(name);
+        if (clip != null) {
+            clip.setFramePosition(0);
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        }
+    }
+
+    /**
+     * 4. 停止指定音效
+     */
+    public void stopSound(String name) {
+        Clip clip = soundClips.get(name);
+        if (clip != null && clip.isRunning()) {
+            clip.stop();
+        }
+    }
+
+    /**
+     * 5. 加载背景音乐 (BGM)
+     */
+    public void loadBGM(String filePath) {
+        try {
+            File file = new File(filePath);
+            AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
+            AudioFormat format = audioStream.getFormat();
+            DataLine.Info info = new DataLine.Info(Clip.class, format);
+            
+            bgmClip = (Clip) AudioSystem.getLine(info);
+            bgmClip.open(audioStream);
+            System.out.println("背景音乐已加载");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void playBGM() {
+        if (bgmClip != null) {
+            bgmClip.setFramePosition(0);
+            bgmClip.loop(Clip.LOOP_CONTINUOUSLY);
+        }
+    }
+
+    public void stopBGM() {
+        if (bgmClip != null && bgmClip.isRunning()) {
+            bgmClip.stop();
+        }
+    }
+
+    /**
+     * 关闭所有资源
+     */
+    public void closeAll() {
+        for (Clip clip : soundClips.values()) {
+            if (clip != null) clip.close();
+        }
+        if (bgmClip != null) bgmClip.close();
+        System.out.println("所有音效资源已释放");
+    }
+}
