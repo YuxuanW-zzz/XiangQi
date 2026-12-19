@@ -8,7 +8,7 @@ public final class Evaluator {
 
     private Evaluator() {}
 
-    // 对外保持黑方为正分，红方为负分。
+    // 黑方为正分，红方为负分。
     public static int evaluate(Board board) {
         return switch (board.getStatus()) {
             case BLACK_WINS, BLACK_WINS_CHECKMATE, BLACK_WINS_STALEMATE -> WIN;
@@ -34,6 +34,7 @@ public final class Evaluator {
         return score;
     }
 
+    // 棋子的价值主要由棋子类型决定
     static int material(Piece p) {
         if (p instanceof CarPiece) return 900;
         if (p instanceof PaoPiece) return 450;
@@ -43,7 +44,8 @@ public final class Evaluator {
         return 0;
     }
 
-    // 两方都从自己的底线向前数行，保证镜像局面的评分对称。
+    // 棋子的位置价值
+    // advance对称
     static int placement(Piece p, int row, int col) {
         int advance = p.isRed() ? 9 - row : row;
         int center = 4 - Math.abs(col - 4);
@@ -62,7 +64,7 @@ public final class Evaluator {
         return 0;
     }
 
-    // 鼓励出车、疏通炮路，避免只看棋子所在的格子。
+    // 棋子的机动性价值，主要是车和炮的机动性
     private static int mobility(Board board, int row, int col, boolean rook) {
         int empty = 0;
         for (int[] ray : RAYS) {

@@ -104,7 +104,7 @@ public final class ChessAI {
             Board.Undo undo = board.makeMove(move);
             int score;
             try {
-                score = -negamax(depth - 1, -beta, -alpha, ply + 1);
+                score = -negamax(depth - 1, -beta, -alpha, ply + 1);// 递归调用换手，分数取反
             } finally {
                 board.undoMove(undo);
             }
