@@ -5,7 +5,12 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 public class SoundManager {
-
+    public static final SoundManager INSTANCE = new SoundManager();
+    private SoundManager(){
+    }
+    public static SoundManager getInstance() {
+        return INSTANCE;
+    }
     // 使用 Map 存储所有加载好的音效，Key 是名称，Value 是 Clip 对象
     private final Map<String, Clip> soundClips = new HashMap<>();
     
@@ -18,15 +23,20 @@ public class SoundManager {
      * @param filePath 文件路径
      */
     public void loadSound(String name, String filePath) {
+        if (soundClips.containsKey(name)) {
+        return; // 已经加载过
+        }
         try {
             File file = new File(filePath);
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(file);
             
             // 获取音频格式
             AudioFormat format = audioStream.getFormat();
+            //声明对应格式的clip
             DataLine.Info info = new DataLine.Info(Clip.class, format);
-            
+            //向系统音频设备申请对应的音频线路，强制转换为 Clip
             Clip clip = (Clip) AudioSystem.getLine(info);
+            //把音频数据装进 clip
             clip.open(audioStream);
             
             // 存入 Map
@@ -86,7 +96,6 @@ public class SoundManager {
             
             bgmClip = (Clip) AudioSystem.getLine(info);
             bgmClip.open(audioStream);
-            System.out.println("背景音乐已加载");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -114,5 +123,37 @@ public class SoundManager {
         }
         if (bgmClip != null) bgmClip.close();
         System.out.println("所有音效资源已释放");
+    }
+    private float bgmVolume = 0.5f;   // 默认 50%
+
+    /** volume: 0.0f ~ 1.0f */
+    //dB = 20 * log10(线性音量)
+    public void setBGMVolume(float volume) {
+        bgmVolume = Math.max(0f, Math.min(1f, volume));
+
+        if (bgmClip == null) {
+            return; // 还没加载，先记住值，等 loadBGM 后应用
+        }
+
+        try {
+            Control control = bgmClip.getControl(FloatControl.Type.MASTER_GAIN);
+            if (!(control instanceof FloatControl)) {
+                return; // 当前音频设备不支持音量控制
+            }
+            FloatControl gain = (FloatControl) control;
+
+            float dB;
+            if (bgmVolume <= 0f) {
+                dB = gain.getMinimum();   // 0% 不能用 log10(0)
+            } else {
+                dB = (float) (20 * Math.log10(bgmVolume));
+            }
+
+            dB = Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB));
+            gain.setValue(dB);
+        } catch (IllegalArgumentException e) {
+            // 没有 MASTER_GAIN 控制时忽略
+            System.err.println("BGM 不支持音量控制: " + e.getMessage());
+        }
     }
 }

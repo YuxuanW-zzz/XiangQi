@@ -20,7 +20,7 @@ import java.util.List;
 
 public final class Board {
     // 定义棋盘大小
-    private SoundManager soundmanager = new SoundManager();
+    private final SoundManager soundmanager = SoundManager.getInstance();
     public User user;
     public String name;
     public static final int ROWS = 10;
@@ -49,22 +49,18 @@ public final class Board {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
 
     public Board(User user){
-        soundmanager.loadSound("st-ed", "asset/xq-sounds/gong-game-start-end.wav");
-        soundmanager.loadSound("move", "asset/xq-sounds/move.wav");
-        soundmanager.loadSound("capture", "asset/xq-sounds/capture.wav");
         this.user = user;
         name = "temp";
         initializePieces(true);
+        soundmanager.setBGMVolume(0.3f);
         soundmanager.playSound("st-ed");
     }
     public Board(User user , String gamename) {
-        soundmanager.loadSound("st-ed", "asset/xq-sounds/gong-game-start-end.wav");
-        soundmanager.loadSound("move", "asset/xq-sounds/move.wav");
-        soundmanager.loadSound("capture", "asset/xq-sounds/capture.wav");
         this.user = user;
         name = gamename;
         initializePieces(false);
         name = "temp";
+        soundmanager.setBGMVolume(0.3f);
         soundmanager.playSound("st-ed");
     }
     public void reset() {

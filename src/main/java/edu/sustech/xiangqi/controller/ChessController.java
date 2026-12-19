@@ -25,10 +25,9 @@ public final class ChessController extends MouseAdapter {
     private int selectedCol = -1;
     private Difficulty difficulty; // null 表示本地双人
     private SwingWorker<Move, Void> worker;
-    private SoundManager soundmanager = new SoundManager();
+    private final SoundManager soundmanager = SoundManager.getInstance();
 
     public ChessController(Board board, BoardPanel boardPanel) {
-        soundmanager.loadSound("select", "asset/select.WAV");
         this.board = board;
         this.boardPanel = boardPanel;
         // 走棋、悔棋、读档或对局结束后，旧局面的落点提示失效。
@@ -68,7 +67,16 @@ public final class ChessController extends MouseAdapter {
         worker = new SwingWorker<>() {
             @Override
             protected Move doInBackground() {
-                return ai.findBestMove(level);
+                Move move = ai.findBestMove(level);
+
+                // 计算完之后停顿一下再落子
+                try {
+                    Thread.sleep(800); // 毫秒，你想要多久就改多久
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return null; // 被取消（玩家悔棋/切难度/新开一局）时直接放弃这步
+                }
+                return move;
             }
 
             @Override
