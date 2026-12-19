@@ -24,9 +24,11 @@ public class SoundManager {
             
             // 获取音频格式
             AudioFormat format = audioStream.getFormat();
+            //声明对应格式的clip
             DataLine.Info info = new DataLine.Info(Clip.class, format);
-            
+            //向系统音频设备申请对应的音频线路，强制转换为 Clip
             Clip clip = (Clip) AudioSystem.getLine(info);
+            //把音频数据装进 clip
             clip.open(audioStream);
             
             // 存入 Map
